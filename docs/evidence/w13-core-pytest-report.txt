@@ -1,0 +1,20 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.3, pytest-9.1.1, pluggy-1.7.0 -- C:\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: F:\học\uet\kthdv\HK1_2627_INT3505E_2_Group7
+plugins: anyio-4.12.1
+collecting ... collected 11 items
+
+tests/pytest/test_auth.py::test_register_login_and_me_happy_path PASSED  [  9%]
+tests/pytest/test_auth.py::test_register_ignores_client_supplied_role_and_blocks_duplicate_email PASSED [ 18%]
+tests/pytest/test_auth.py::test_auth_validation_and_error_cases PASSED   [ 27%]
+tests/pytest/test_genres.py::test_list_and_create_genre_rbac_and_conflict PASSED [ 36%]
+tests/pytest/test_health_and_docs.py::test_health_ok PASSED              [ 45%]
+tests/pytest/test_health_and_docs.py::test_swagger_ui_and_openapi_spec PASSED [ 54%]
+tests/pytest/test_health_and_docs.py::test_unknown_route_returns_rfc7807_404 PASSED [ 63%]
+tests/pytest/test_movies.py::test_list_movies_filter_sort_and_hidden_masking PASSED [ 72%]
+tests/pytest/test_movies.py::test_get_movie_detail_and_hidden_protection PASSED [ 81%]
+tests/pytest/test_movies.py::test_admin_create_patch_and_soft_delete_movie PASSED [ 90%]
+tests/pytest/test_movies.py::test_list_movies_query_validation_errors PASSED [100%]
+
+============================= 11 passed in 6.59s ==============================

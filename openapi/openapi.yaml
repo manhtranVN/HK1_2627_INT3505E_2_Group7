@@ -1,14 +1,14 @@
 openapi: 3.0.3
 info:
   title: MNP - Movie Navigator Promax API
-  version: 0.3.0
+  version: 1.0.0
   description: |
     RESTful API contract cho nền tảng xem phim online **MNP - Movie Navigator Promax** (Đồ án INT3505E - Nhóm 7).
 
     ### Phiên bản đặc tả
     - **v0.1 (Core Foundation):** Chuẩn `/api/v1`, UUID v4, lỗi RFC 7807 (`application/problem+json`), phân trang `PageMeta` và `bearerAuth` (JWT).
-    - **v0.2 (Bản hiện tại - Mạnh / TV1):** Bổ sung đầy đủ endpoints **System**, **Auth** và **Catalog / Admin** (`Movies`, `Genres`).
-    - **v1.0 (Sau khi merge PR đồng đội):** Tích hợp nhóm `/me/*` (QPhong / TV2) và nhóm gợi ý AI `/me/recommendations`, `/movies/{movieId}/similar` (Nguyên / TV4).
+    - **v0.2 (Core Auth & Catalog - Mạnh / TV1):** Bổ sung đầy đủ endpoints **System**, **Auth** và **Catalog / Admin** (`Movies`, `Genres`).
+    - **v1.0 (Bản tích hợp Tuần 13):** Tích hợp đủ 21 operations gồm `/me/*` (QPhong / TV2) và gợi ý AI `/me/recommendations`, `/movies/{movieId}/similar` (Nguyên / TV4), đồng bộ với Flask + PostgreSQL backend.
 
     ### Quy ước & Phạm vi MVP
     - **URI Versioning:** Mọi endpoint đặt dưới tiền tố `/api/v1`.
@@ -67,8 +67,9 @@ paths:
               example:
                 status: ok
                 service: mnp-api
-                version: 0.2.0
-                timestamp: '2026-11-23T10:00:00Z'
+                version: 1.0.0
+                timestamp: '2026-11-29T10:00:00Z'
+                database: ok
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -1357,11 +1358,17 @@ components:
           example: mnp-api
         version:
           type: string
-          example: 0.2.0
+          example: 1.0.0
         timestamp:
           type: string
           format: date-time
-          example: '2026-11-23T10:00:00Z'
+          example: '2026-11-29T10:00:00Z'
+        database:
+          type: string
+          description: Trạng thái kết nối PostgreSQL thực tế
+          enum:
+            - ok
+          example: ok
 
     UserRole:
       type: string
