@@ -18,6 +18,9 @@ from sqlalchemy import (
     String,
     Text,
     Uuid,
+    false,
+    func,
+    text,
 )
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -60,25 +63,32 @@ class Movie(db.Model):
     tmdb_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True, unique=True)
     slug: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
-    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default=text("''"))
     release_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     duration_seconds: Mapped[int] = mapped_column(Integer, nullable=False)
     poster_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     video_path: Mapped[str | None] = mapped_column(Text, nullable=True)
-    is_published: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_published: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
     )
-    director: Mapped[str] = mapped_column(String(255), nullable=False, default="")
-    cast: Mapped[list[str]] = mapped_column(JSON_CAST_TYPE, nullable=False, default=list)
+    director: Mapped[str] = mapped_column(String(255), nullable=False, default="", server_default=text("''"))
+    cast: Mapped[list[str]] = mapped_column(
+        JSON_CAST_TYPE,
+        nullable=False,
+        default=list,
+        server_default=text("'[]'"),
+    )
 
     genres: Mapped[list[Genre]] = relationship(
         Genre,

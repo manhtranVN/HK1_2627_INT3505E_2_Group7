@@ -15,6 +15,9 @@ from sqlalchemy import (
     Integer,
     Numeric,
     Uuid,
+    false,
+    func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -42,7 +45,6 @@ class Favorite(db.Model):
     """User favorited movies (`favorites`) with composite PK preventing duplicates."""
 
     __tablename__ = "favorites"
-    __table_args__ = (Index("ix_favorites_user_created_movie", "user_id", "created_at", "movie_id"),)
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True),
@@ -58,7 +60,16 @@ class Favorite(db.Model):
         DateTime(timezone=True),
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
     )
+
+
+Index(
+    "ix_favorites_user_created_movie",
+    Favorite.user_id,
+    Favorite.created_at.desc(),
+    Favorite.movie_id,
+)
 
 
 class Rating(db.Model):
@@ -87,6 +98,7 @@ class Rating(db.Model):
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
     )
 
 
@@ -96,7 +108,6 @@ class WatchProgress(db.Model):
     __tablename__ = "watch_progress"
     __table_args__ = (
         CheckConstraint("position_seconds >= 0", name="ck_watch_progress_nonneg"),
-        Index("ix_watch_progress_user_comp_upd_movie", "user_id", "completed", "updated_at", "movie_id"),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -109,11 +120,31 @@ class WatchProgress(db.Model):
         ForeignKey("movies.id", ondelete="RESTRICT"),
         primary_key=True,
     )
-    position_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    completed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    position_seconds: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default=text("0"),
+    )
+    completed: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=false(),
+    )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
+        server_default=func.now(),
     )
+
+
+Index(
+    "ix_watch_progress_user_comp_upd_movie",
+    WatchProgress.user_id,
+    WatchProgress.completed,
+    WatchProgress.updated_at.desc(),
+    WatchProgress.movie_id,
+)
