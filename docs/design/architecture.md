@@ -7,15 +7,13 @@
 
 ## 1. Tổng quan Kiến trúc
 
-Hệ thống Movie Navigator Proamx được thiết kế theo kiến trúc **Modular Monolith** kết hợp với **API-First Design.** Kiến trúc này tách biệt triệt để giữa Client, Backend Service và tầng Lưu trữ Dữ liệu.
+Hệ thống Movie Navigator Promax được thiết kế theo kiến trúc **Modular Monolith** kết hợp với **API-First Design**. Kiến trúc này tách biệt triệt để giữa Client, Backend Service và tầng Lưu trữ Dữ liệu.
 
 ![Mô hình kiến trúc phần mềm](./architecture.png)
 
 ---
 
 ## 2. Phân tầng Nội bộ Backend
-
-> **Sơ đồ chi tiết:** Xem file Draw.io [backend-layering.drawio](file:///Users/tuanphong/Downloads/KTHDV/HK1_2627_INT3505E_2_Group7/docs/design/backend-layering.drawio) hoặc file ảnh Vector [backend-layering.svg](file:///Users/tuanphong/Downloads/KTHDV/HK1_2627_INT3505E_2_Group7/docs/design/backend-layering.svg).
 
 Bên trong mỗi module của Flask Backend, kiến trúc tuân thủ nghiêm ngặt mô hình phân tách 3 lớp **Resource/Controller $\rightarrow$ Service $\rightarrow$ Repository/Data Access** cùng tầng **Schema/Serialization** để ngăn chặn rò rỉ cấu trúc cơ sở dữ liệu ra ngoài API công khai:
 
@@ -25,12 +23,12 @@ Bên trong mỗi module của Flask Backend, kiến trúc tuân thủ nghiêm ng
 
 ## 3. Ranh giới và Trách nhiệm của các Module
 
-| Module                      | Phạm vi Endpoints                                                      | Trách nhiệm chính                                                                                                                                      | Ràng buộc nghiệp vụ quan trọng                                                                                                                                                                   |
-| --------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Auth & Identity**   | `/auth/register/auth/login``/auth/me`                                 | Quản lý tài khoản người dùng, mã hóa mật khẩu Bcrypt, cấp phát và xác thực JWT Bearer Token.                                              | • Không trả `passwordHash` ra ngoài.• Quản lý 3 vai trò: `Guest`, `user`, `admin`.                                                                                                    |
-| **Catalog & Admin**   | `/movies/movies/{id}``/genres`                                        | Tra cứu danh mục phim, tìm kiếm từ khóa `q`, lọc theo `genre`, `year`, phân trang `PageMeta`, quản trị thêm/sửa/ẩn phim.             | • Định danh bằng UUID v4.• Phim `status: hidden` trả về `404 Not Found` với Guest/User.• Xóa phim là Soft Delete (`204 No Content`).                                                 |
-| **User Interactions** | `/me/favorites/*/me/ratings/*``/me/watch-progress/*/me/preferences/*` | Quản lý tương tác cá nhân của người dùng đã đăng nhập: danh sách yêu thích, đánh giá sao (0.5 - 5.0), vị trí video đang xem dở. | • **Idempotency:** Gọi lặp `PUT` cùng tài nguyên không làm tăng số lượng bản ghi.• Suy ra danh tính `userId` trực tiếp từ claim `sub` trong JWT, ngăn chặn lỗi IDOR. |
-| **AI Recommendation** | `/me/recommendations/movies/{id}/similar`                             | Tính toán danh sách phim gợi ý cá nhân hóa dựa trên nội dung và phim tương tự.                                                            | • Chạy suy luận từ ma trận TF-IDF & vector thể loại/mô tả.• Khi người dùng mới hoặc AI quá tải, fallback trả về top phim phổ biến kèm `strategy: "fallback_popular"`.         |
+| Module                      | Phạm vi Endpoints                                                                      | Trách nhiệm chính                                                                                                                                            | Ràng buộc nghiệp vụ quan trọng                                                                                                                                                                   |
+| --------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Auth & Identity**   | `/auth/register`, `/auth/login`, `/auth/me`                                       | Quản lý tài khoản người dùng, mã hóa mật khẩu Bcrypt, cấp phát và xác thực JWT Bearer Token.                                                    | • Không trả `passwordHash` ra ngoài.• Quản lý 3 vai trò: `Guest`, `user`, `admin`.                                                                                                    |
+| **Catalog & Admin**   | `/movies`, `/movies/{id}`, `/genres`                                              | Tra cứu danh mục phim, tìm kiếm từ khóa `q`, lọc theo `genre`, `year`, phân trang `PageMeta`, quản trị thêm/sửa/ẩn phim.                   | • Định danh bằng UUID v4.• Phim `status: hidden` trả về `404 Not Found` với Guest/User.• Xóa phim là Soft Delete (`204 No Content`).                                                 |
+| **User Interactions** | `/me/favorites/*`, `/me/ratings/*`, `/me/watch-progress/*`, `/me/preferences/*` | Quản lý tương tác cá nhân của người dùng đã đăng nhập: danh sách yêu thích, đánh giá sao từ 0.5 đến 5.0, vị trí video đang xem dở. | • **Idempotency:** Gọi lặp `PUT` cùng tài nguyên không làm tăng số lượng bản ghi.• Suy ra danh tính `userId` trực tiếp từ claim `sub` trong JWT, ngăn chặn lỗi IDOR. |
+| **AI Recommendation** | `/me/recommendations`, `/movies/{id}/similar`                                       | Tính toán danh sách phim gợi ý cá nhân hóa dựa trên nội dung và phim tương tự.                                                                   | • Chạy suy luận từ ma trận TF-IDF và vector thể loại/mô tả.• Khi người dùng mới hoặc AI quá tải, fallback trả về top phim phổ biến kèm `strategy: "popular_fallback"`.       |
 
 ---
 

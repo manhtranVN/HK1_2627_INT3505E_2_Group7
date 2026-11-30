@@ -4,52 +4,71 @@
 
 MNP giúp người xem tìm và lọc phim, lưu phim yêu thích, xem tiếp video mẫu và nhận gợi ý dựa trên sở thích. Quản trị viên dùng chung API để quản lý danh mục phim và thể loại. Xem [Project Brief](docs/project-brief.md) để biết luồng nghiệp vụ trọng tâm và phạm vi MVP.
 
-## Trạng thái Tuần 12
+## Trạng thái Tuần 13
 
-Repo chứa hợp đồng **OpenAPI 3.0.3**, tài liệu thiết kế và cấu hình **Swagger UI + Prism** để demo bằng dữ liệu mẫu. Kiến trúc dự kiến dùng React, Flask REST API dưới `/api/v1`, PostgreSQL và scikit-learn. Mock chạy độc lập với Flask và PostgreSQL.
+Hệ thống triển khai hợp đồng **OpenAPI 3.0.3** thành dịch vụ **Flask REST API** dưới `/api/v1` kết nối thật với **PostgreSQL 15**, đóng gói trọn vẹn qua **Docker Compose**, kèm Swagger UI trỏ thẳng vào backend thật và endpoint phát video mẫu hỗ trợ HTTP Byte-Range `206 Partial Content`.
 
 ## Cấu trúc repo
 
-| Thư mục | Nội dung |
+| Thư mục / Tệp | Nội dung |
 | --- | --- |
-| [`openapi/`](openapi/) | Hợp đồng API cho hệ thống, xác thực, danh mục, tương tác cá nhân và gợi ý phim. |
-| [`mock/`](mock/) | Docker Compose cho Swagger UI và Prism. |
-| [`docs/design/`](docs/design/) | Kiến trúc, mô hình tài nguyên, ERD và đánh đổi công nghệ. |
-| [`docs/api/`](docs/api/) | Quy ước API, xác thực, phân quyền và lỗi. |
-| [`docs/demo/responses/`](docs/demo/responses/) | Phản hồi JSON minh họa cho demo. |
-| [`docs/slides/`](docs/slides/) | Nội dung trình bày Design Review. |
+| [`backend/`](backend/) | Mã nguồn Flask 4 lớp, 8 ORM models, Dockerfile, entrypoint và script tải video mẫu. |
+| [`docker-compose.yml`](docker-compose.yml) | Cấu hình chạy PostgreSQL 15, Flask backend và Swagger UI nối backend thật. |
+| [`.env.example`](.env.example) | Mẫu biến môi trường cho Docker và môi trường local. |
+| [`openapi/`](openapi/) | Hợp đồng API OpenAPI 3.0.3 cho toàn bộ endpoints. |
+| [`static/videos/`](static/videos/) | Thư mục chứa các tệp video mẫu `.mp4` và thông tin ghi công Blender CC BY 3.0. |
+| [`tests/`](tests/) | Bộ kiểm thử tự động `pytest` cho hệ thống, xác thực, danh mục và media `206`. |
+| [`mock/`](mock/) | Docker Compose chạy Swagger UI và Prism Mock Server độc lập từ Tuần 12. |
+| [`docs/`](docs/) | Tài liệu kiến trúc, mô hình dữ liệu, quy ước API, ví dụ phản hồi và bằng chứng kiểm thử. |
 | [`old_exercise/`](old_exercise/) | Bài thực hành các tuần trước. |
 
-## Chạy mock
+## Chạy hệ thống bằng Docker
 
-Chạy từ thư mục gốc. Với Docker và Compose, dùng lệnh sau để mở Swagger UI và Prism.
+Chạy từ thư mục gốc của repository. Sau khi clone, sao chép tệp mẫu môi trường và khởi động toàn bộ dịch vụ bằng một lệnh:
+
+```sh
+git clone https://github.com/manhtranVN/HK1_2627_INT3505E_2_Group7.git
+cd HK1_2627_INT3505E_2_Group7
+cp .env.example .env
+docker compose up -d --build
+```
+
+Sau khi các container ở trạng thái `healthy`:
+
+* Swagger UI tích hợp trong Flask: `http://localhost:5000/docs`
+* Swagger UI container độc lập trỏ backend thật: `http://localhost:8080`
+* API Base URL: `http://localhost:5000/api/v1`
+
+### Kiểm tra nhanh bằng cURL
+
+Kiểm tra trạng thái sống của service và kết nối PostgreSQL thật:
+
+```sh
+curl -i http://localhost:5000/api/v1/health
+```
+
+Kiểm tra phát video mẫu với HTTP Byte-Range `206 Partial Content`:
+
+```sh
+curl -i -H "Range: bytes=0-1023" http://localhost:5000/media/sintel-sample.mp4
+```
+
+### Chạy bộ kiểm thử tự động
+
+```sh
+docker compose run --rm --no-deps -v "$PWD/tests:/app/tests:ro" backend python -m pytest -v /app/tests/pytest
+```
+
+Dừng các dịch vụ Docker:
+
+```sh
+docker compose down
+```
+
+## Chạy thử bằng Mock Server
+
+Nếu chỉ cần kiểm thử hợp đồng API bằng Prism mà không bật Flask và PostgreSQL, xem hướng dẫn tại [`mock/README.md`](mock/README.md) hoặc chạy:
 
 ```sh
 docker compose -f mock/docker-compose.mock.yml up -d
-```
-
-Xem đặc tả tại [Swagger UI](http://localhost:8080). Gọi thử API bằng URL Prism `http://localhost:4010`. Bản mock nhận đường dẫn trực tiếp, chẳng hạn `/health`. Tùy chọn mock hiện hiển thị trong Swagger UI có đuôi `/api/v1` và dẫn tới lỗi `404` khi dùng **Try it out**. Dùng các lệnh bên dưới để gửi request.
-
-Nếu chỉ cần Prism, dùng Node.js và npm.
-
-```sh
-npx --yes @stoplight/prism-cli@5.16.0 mock -h 127.0.0.1 -p 4010 openapi/openapi.yaml
-```
-
-### Thử API
-
-`mock-token` là giá trị mẫu để gọi endpoint yêu cầu Bearer trong Prism. Trong Windows PowerShell, dùng `curl.exe` thay cho `curl`.
-
-```sh
-curl -i http://localhost:4010/health
-curl -i "http://localhost:4010/me/recommendations?limit=1" -H "Authorization: Bearer mock-token" -H "Prefer: example=genreFallback"
-curl -i "http://localhost:4010/movies/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d/similar?limit=1"
-```
-
-Ba lệnh trên trả `200 OK` cho kiểm tra trạng thái, gợi ý cá nhân theo thể loại và phim tương tự. Xem [hợp đồng API](openapi/openapi.yaml) và [ví dụ JSON](docs/demo/responses/) để đối chiếu cấu trúc phản hồi.
-
-Dừng hai dịch vụ Docker bằng lệnh sau. Nếu chạy Prism bằng `npx`, nhấn Ctrl+C trong terminal đang chạy.
-
-```sh
-docker compose -f mock/docker-compose.mock.yml down
 ```

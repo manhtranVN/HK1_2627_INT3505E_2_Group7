@@ -66,7 +66,7 @@ Cần xây dựng hệ thống gợi ý phim cá nhân hóa cho người dùng d
 
 * **Quyết định:** Dùng **TF-IDF + Cosine Similarity** của `scikit-learn` làm baseline vững chắc cho MVP.
 * **Chiến lược Fallback:**
-  * Khi người dùng chưa có bất kỳ tương tác nào hoặc khi module AI gặp sự cố tính toán: Hệ thống tự động chuyển sang chiến lược dự phòng (`strategy: "fallback_popular"`), trả về danh sách các bộ phim có điểm đánh giá trung bình cao nhất và phổ biến nhất.
+  * Khi người dùng chưa có bất kỳ tương tác nào hoặc khi module AI gặp sự cố tính toán: Hệ thống tự động chuyển sang chiến lược dự phòng với `strategy: "popular_fallback"`, trả về danh sách các bộ phim có điểm đánh giá trung bình cao nhất và phổ biến nhất.
 
 ---
 
