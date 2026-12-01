@@ -1,0 +1,27 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: HK1_2627_INT3505E_2_Group7
+collecting ... collected 20 items
+
+tests/pytest/test_auth.py::test_register_login_and_me_happy_path PASSED  [  5%]
+tests/pytest/test_auth.py::test_register_ignores_client_supplied_role_and_blocks_duplicate_email PASSED [ 10%]
+tests/pytest/test_auth.py::test_auth_validation_and_error_cases PASSED   [ 15%]
+tests/pytest/test_db_migration_and_seed.py::test_alembic_upgrade_schema_constraints_and_downgrade PASSED [ 20%]
+tests/pytest/test_db_migration_and_seed.py::test_alembic_generates_postgresql_ddl_offline PASSED [ 25%]
+tests/pytest/test_db_migration_and_seed.py::test_seed_script_is_idempotent_and_supports_demo_login PASSED [ 30%]
+tests/pytest/test_genres.py::test_list_and_create_genre_rbac_and_conflict PASSED [ 35%]
+tests/pytest/test_health_and_docs.py::test_health_ok PASSED              [ 40%]
+tests/pytest/test_health_and_docs.py::test_swagger_ui_and_openapi_spec PASSED [ 45%]
+tests/pytest/test_health_and_docs.py::test_unknown_route_returns_rfc7807_404 PASSED [ 50%]
+tests/pytest/test_me.py::test_all_me_endpoints_require_jwt PASSED        [ 55%]
+tests/pytest/test_me.py::test_favorites_idempotent_put_list_hidden_exclusion_and_delete PASSED [ 60%]
+tests/pytest/test_me.py::test_ratings_upsert_noop_validation_and_movie_aggregation PASSED [ 65%]
+tests/pytest/test_me.py::test_watch_progress_bounds_continue_watching_and_video_requirement PASSED [ 70%]
+tests/pytest/test_me.py::test_genre_preferences_atomic_replace_limits_and_rollback PASSED [ 75%]
+tests/pytest/test_me.py::test_anti_idor_isolation_between_two_users_and_admin_access PASSED [ 80%]
+tests/pytest/test_movies.py::test_list_movies_filter_sort_and_hidden_masking PASSED [ 85%]
+tests/pytest/test_movies.py::test_get_movie_detail_and_hidden_protection PASSED [ 90%]
+tests/pytest/test_movies.py::test_admin_create_patch_and_soft_delete_movie PASSED [ 95%]
+tests/pytest/test_movies.py::test_list_movies_query_validation_errors PASSED [100%]
+
+============================= 20 passed in 6.65s ==============================

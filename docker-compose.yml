@@ -1,0 +1,78 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: mnp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mnp_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_env}
+      POSTGRES_DB: ${POSTGRES_DB:-mnp_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-mnp_user} -d $${POSTGRES_DB:-mnp_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - mnp-net
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: mnp-backend
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      FLASK_DEBUG: ${FLASK_DEBUG:-0}
+      HOST: 0.0.0.0
+      PORT: 5000
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-mnp_user}:${POSTGRES_PASSWORD:-change_me_in_env}@db:5432/${POSTGRES_DB:-mnp_db}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-replace-with-at-least-32-byte-random-secret}
+      JWT_EXPIRES_SECONDS: ${JWT_EXPIRES_SECONDS:-3600}
+      MEDIA_BASE_URL: ${MEDIA_BASE_URL:-http://localhost:5000/media}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+    ports:
+      - "${PORT:-5000}:5000"
+    volumes:
+      - ./openapi:/app/openapi:ro
+      - ./static:/app/static
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/v1/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - mnp-net
+
+  swagger-ui:
+    image: swaggerapi/swagger-ui:latest
+    container_name: mnp-swagger-ui
+    restart: unless-stopped
+    environment:
+      SWAGGER_JSON: /openapi.yaml
+      PORT: 8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./openapi/openapi.yaml:/openapi.yaml:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - mnp-net
+
+volumes:
+  postgres_data:
+
+networks:
+  mnp-net:
+    driver: bridge
