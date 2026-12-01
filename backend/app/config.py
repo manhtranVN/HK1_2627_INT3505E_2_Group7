@@ -40,6 +40,7 @@ class Config:
     JWT_SECRET_KEY: str = _resolve_jwt_secret(APP_ENV)
     JWT_EXPIRES_SECONDS: int = int(os.getenv("JWT_EXPIRES_SECONDS", "3600"))
     MEDIA_BASE_URL: str = os.getenv("MEDIA_BASE_URL", "http://localhost:5000/media").rstrip("/")
+    MEDIA_DIR: str = os.getenv("MEDIA_DIR", str(REPO_ROOT / "static" / "videos"))
     CORS_ORIGINS: str = os.getenv("CORS_ORIGINS", "*")
     OPENAPI_SPEC_PATH: str = str(REPO_ROOT / "openapi" / "openapi.yaml")
 
