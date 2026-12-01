@@ -54,4 +54,4 @@ class TestingConfig(Config):
     SQLALCHEMY_ENGINE_OPTIONS: dict = {}
     JWT_SECRET_KEY: str = "test-jwt-secret-key-at-least-32-bytes-long"
     JWT_EXPIRES_SECONDS: int = 3600
-    MEDIA_BASE_URL: str = "https://cdn.mnp.local/videos"
+    MEDIA_BASE_URL: str = "http://localhost:5000/media"

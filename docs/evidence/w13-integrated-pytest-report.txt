@@ -1,0 +1,42 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.3, pytest-9.1.1, pluggy-1.7.0 -- C:\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: F:\học\uet\kthdv\HK1_2627_INT3505E_2_Group7
+plugins: anyio-4.12.1
+collecting ... collected 33 items
+
+tests/pytest/test_auth.py::test_register_login_and_me_happy_path PASSED  [  3%]
+tests/pytest/test_auth.py::test_register_ignores_client_supplied_role_and_blocks_duplicate_email PASSED [  6%]
+tests/pytest/test_auth.py::test_auth_validation_and_error_cases PASSED   [  9%]
+tests/pytest/test_db_migration_and_seed.py::test_alembic_upgrade_schema_constraints_and_downgrade PASSED [ 12%]
+tests/pytest/test_db_migration_and_seed.py::test_alembic_generates_postgresql_ddl_offline PASSED [ 15%]
+tests/pytest/test_db_migration_and_seed.py::test_seed_script_is_idempotent_and_satisfies_week13_baseline PASSED [ 18%]
+tests/pytest/test_e2e_and_security.py::test_full_e2e_user_journey_from_register_to_recommendations PASSED [ 21%]
+tests/pytest/test_e2e_and_security.py::test_negative_rfc7807_matrix_400_401_403_404_409_422 PASSED [ 24%]
+tests/pytest/test_e2e_and_security.py::test_cross_user_anti_idor_isolation_including_recommendations PASSED [ 27%]
+tests/pytest/test_genres.py::test_list_and_create_genre_rbac_and_conflict PASSED [ 30%]
+tests/pytest/test_health_and_docs.py::test_health_ok PASSED              [ 33%]
+tests/pytest/test_health_and_docs.py::test_swagger_ui_and_openapi_spec PASSED [ 36%]
+tests/pytest/test_health_and_docs.py::test_unknown_route_returns_rfc7807_404 PASSED [ 39%]
+tests/pytest/test_me.py::test_all_me_endpoints_require_jwt PASSED        [ 42%]
+tests/pytest/test_me.py::test_favorites_idempotent_put_list_hidden_exclusion_and_delete PASSED [ 45%]
+tests/pytest/test_me.py::test_ratings_upsert_noop_validation_and_movie_aggregation PASSED [ 48%]
+tests/pytest/test_me.py::test_watch_progress_bounds_continue_watching_and_video_requirement PASSED [ 51%]
+tests/pytest/test_me.py::test_genre_preferences_atomic_replace_limits_and_rollback PASSED [ 54%]
+tests/pytest/test_me.py::test_anti_idor_isolation_between_two_users_and_admin_access PASSED [ 57%]
+tests/pytest/test_media.py::test_stream_full_video_without_range_returns_200 PASSED [ 60%]
+tests/pytest/test_media.py::test_stream_video_explicit_byte_range_returns_206 PASSED [ 63%]
+tests/pytest/test_media.py::test_stream_video_open_ended_and_suffix_ranges PASSED [ 66%]
+tests/pytest/test_media.py::test_stream_video_invalid_range_returns_416 PASSED [ 69%]
+tests/pytest/test_media.py::test_stream_missing_or_traversal_returns_rfc7807_404 PASSED [ 72%]
+tests/pytest/test_media.py::test_seeded_movie_stream_url_serves_206_from_static_videos PASSED [ 75%]
+tests/pytest/test_movies.py::test_list_movies_filter_sort_and_hidden_masking PASSED [ 78%]
+tests/pytest/test_movies.py::test_get_movie_detail_and_hidden_protection PASSED [ 81%]
+tests/pytest/test_movies.py::test_admin_create_patch_and_soft_delete_movie PASSED [ 84%]
+tests/pytest/test_movies.py::test_list_movies_query_validation_errors PASSED [ 87%]
+tests/pytest/test_recommendations.py::test_personal_recommendations_requires_auth_and_validates_limit PASSED [ 90%]
+tests/pytest/test_recommendations.py::test_personal_recommendations_three_strategies_cold_start_to_content_based PASSED [ 93%]
+tests/pytest/test_recommendations.py::test_similar_movies_public_content_based_and_hidden_protection PASSED [ 96%]
+tests/pytest/test_recommendations.py::test_similar_movies_empty_result_returns_200_genre_fallback PASSED [100%]
+
+============================= 33 passed in 35.79s =============================

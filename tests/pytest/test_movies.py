@@ -47,7 +47,7 @@ def test_get_movie_detail_and_hidden_protection(client, seeded_catalog, regular_
     detail_sintel = client.get(f"/api/v1/movies/{sintel_id}")
     assert detail_sintel.status_code == 200
     sd = detail_sintel.get_json()
-    assert sd["streamUrl"] == "https://cdn.mnp.local/videos/sintel-sample.mp4"
+    assert sd["streamUrl"] == "http://localhost:5000/media/sintel-sample.mp4"
     assert sd["hasVideo"] is True
     assert "video_path" not in sd
 
