@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir -r /app/backend/requirements.txt
 COPY backend /app/backend
 COPY openapi /app/openapi
 
-RUN mkdir -p /app/static/videos && chmod +x /app/backend/entrypoint.sh
+RUN mkdir -p /app/static/videos && sed -i 's/\r$//' /app/backend/entrypoint.sh && chmod +x /app/backend/entrypoint.sh
 
 WORKDIR /app/backend
 

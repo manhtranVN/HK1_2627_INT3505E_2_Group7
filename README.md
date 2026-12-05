@@ -1,70 +1,142 @@
 # MNP — Movie Navigator Promax
 
-MNP giúp người xem tìm và lọc phim, lưu phim yêu thích, xem tiếp video mẫu và nhận gợi ý dựa trên sở thích. Quản trị viên dùng chung API để quản lý danh mục phim và thể loại. Xem [Project Brief](docs/project-brief.md) để biết luồng nghiệp vụ trọng tâm và phạm vi MVP.
+Đồ án INT3505E · Nhóm 7
 
-Hệ thống triển khai hợp đồng **OpenAPI 3.0.3** thành dịch vụ **Flask REST API** dưới `/api/v1` kết nối thật với **PostgreSQL 15**, đóng gói trọn vẹn qua **Docker Compose**, kèm Swagger UI trỏ thẳng vào backend thật và endpoint phát video mẫu hỗ trợ HTTP Byte-Range `206 Partial Content`.
+MNP là nền tảng khám phá, xem phim mẫu và gợi ý phim cá nhân hóa theo nội dung, được xây dựng theo kiến trúc **Flask Modular Monolith 4 lớp** kết nối **PostgreSQL 15**, tích hợp **AI TF-IDF + Cosine Similarity** và giao diện **React Web & Admin UI**, tuân thủ đầy đủ hợp đồng **OpenAPI 3.0.3** với 21 operations cùng endpoint phát video chuẩn **HTTP Byte-Range `206 Partial Content`**. Xem [Project Brief](docs/project-brief.md) để nắm phạm vi MVP và bài toán cốt lõi.
 
-## Cấu trúc repo
+---
 
-| Thư mục / Tệp                            | Nội dung                                                                                                   |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [`backend/`](backend/)                     | Mã nguồn Flask 4 lớp, 8 ORM models, Dockerfile, entrypoint và script tải video mẫu.                   |
-| [`docker-compose.yml`](docker-compose.yml) | Cấu hình chạy PostgreSQL 15, Flask backend và Swagger UI nối backend thật.                            |
-| [`.env.example`](.env.example)             | Mẫu biến môi trường cho Docker và môi trường local.                                                |
-| [`openapi/`](openapi/)                     | Hợp đồng API OpenAPI 3.0.3 cho toàn bộ endpoints.                                                      |
-| [`static/videos/`](static/videos/)         | Thư mục chứa các tệp video mẫu `.mp4` và thông tin ghi công Blender CC BY 3.0.                   |
-| [`tests/`](tests/)                         | Bộ kiểm thử tự động `pytest` cho hệ thống, xác thực, danh mục và media `206`.               |
-| [`mock/`](mock/)                           | Docker Compose chạy Swagger UI và Prism Mock Server độc lập từ Tuần 12.                              |
-| [`docs/`](docs/)                           | Tài liệu kiến trúc, mô hình dữ liệu, quy ước API, ví dụ phản hồi và bằng chứng kiểm thử. |
-| [`old_exercise/`](old_exercise/)           | Bài thực hành các tuần trước.                                                                        |
+## Cấu trúc repository
 
-## Chạy hệ thống bằng Docker
+| Thư mục / Tệp | Nội dung |
+| --- | --- |
+| [`backend/`](backend/) | Mã nguồn Flask 4 lớp, 8 ORM models, Alembic migrations, `scripts/seed.py`, Dockerfile và entrypoint. |
+| [`frontend/`](frontend/) | Ứng dụng React + Vite + TypeScript cho người dùng và trang quản trị Admin UI cùng Nginx proxy. |
+| [`docker-compose.yml`](docker-compose.yml) | Cấu hình khởi chạy full-stack gồm PostgreSQL 15, Flask backend, Frontend và Swagger UI. |
+| [`.env.example`](.env.example) | Mẫu biến môi trường dùng cho Docker Compose và chạy cục bộ. |
+| [`openapi/`](openapi/) | Hợp đồng API OpenAPI 3.0.3 chuẩn cho toàn bộ 21 operations và schema lỗi RFC 7807. |
+| [`static/videos/`](static/videos/) | Các tệp video mẫu `.mp4` phục vụ kiểm thử HTTP `206` và tài liệu ghi công Blender CC BY 3.0. |
+| [`tests/`](tests/) | Bộ kiểm thử tự động `pytest` và Postman / Newman collection 23 requests. |
+| [`docs/`](docs/) | Kiến trúc hệ thống, mô hình dữ liệu, phân tích API design patterns, kịch bản demo và bằng chứng test. |
+| [`mock/`](mock/) | Cấu hình Prism Mock Server độc lập từ Tuần 12. |
 
-Chạy từ thư mục gốc của repository. Sau khi clone, sao chép tệp mẫu môi trường và khởi động toàn bộ dịch vụ bằng một lệnh:
+---
+
+## Cài đặt và Khởi chạy Full-Stack bằng Docker
+
+### 1. Clone mã nguồn và cấu hình môi trường
 
 ```sh
 git clone https://github.com/manhtranVN/HK1_2627_INT3505E_2_Group7.git
 cd HK1_2627_INT3505E_2_Group7
 cp .env.example .env
+```
+
+Có thể chỉnh lại `JWT_SECRET_KEY`, `POSTGRES_PASSWORD` hoặc `SWAGGER_PORT` trong tệp `.env` nếu cổng `8080` trên máy đang được sử dụng. Tuyệt đối không commit tệp `.env` thật lên Git.
+
+### 2. Khởi động toàn bộ dịch vụ
+
+```sh
+docker compose up -d --build
+docker compose ps
+```
+
+Khi khởi động, container `mnp-backend` tự động đợi PostgreSQL sẵn sàng, chạy `alembic upgrade head` để tạo đủ 8 bảng và chạy `backend/scripts/seed.py` theo cơ chế idempotent để nạp sẵn dữ liệu mẫu.
+
+Địa chỉ truy cập sau khi các container ở trạng thái `healthy`:
+
+* Frontend React Web & Admin UI: `http://localhost:3000`
+* Swagger UI tích hợp trong Flask backend: `http://localhost:5000/docs`
+* Swagger UI container độc lập: `http://localhost:8080`
+* REST API Base URL: `http://localhost:5000/api/v1`
+
+---
+
+## Tài khoản và Dữ liệu mẫu sau khi Seed
+
+Script `backend/scripts/seed.py` nạp sẵn 3 tài khoản, 8 thể loại và 12 bộ phim:
+
+| Vai trò | Email | Mật khẩu | Mục đích sử dụng |
+| --- | --- | --- | --- |
+| `admin` | `admin@mnp.local` | `AdminDemo123!` | Quản trị danh mục phim, tạo thể loại, chuyển trạng thái `hidden` tại `/admin`. |
+| `user` | `minh.nguyen@example.com` | `UserDemo123!` | Kiểm thử luồng người dùng có lịch sử tương tác, đánh giá, gợi ý cá nhân hóa. |
+| `user` | `lan.tran@example.com` | `UserDemo123!` | Kiểm thử cô lập dữ liệu cá nhân chống IDOR giữa hai tài khoản khác nhau. |
+
+Trong 12 phim mẫu có 3 phim công khai gắn tệp video mẫu `.mp4` phục vụ phát trực tuyến HTTP `206` gồm `Sintel`, `Big Buck Bunny`, `Tears of Steel`, 7 phim công khai chỉ có metadata và 2 phim ở trạng thái `hidden` để kiểm chứng cơ chế trả `404` với người dùng thường.
+
+---
+
+## Vận hành Database, Reset sạch và Kiểm thử
+
+### Chạy Alembic migration và Seed thủ công trong container
+
+```sh
+docker compose exec backend alembic upgrade head
+docker compose exec backend python /app/backend/scripts/seed.py
+```
+
+### Quy trình Reset sạch và Khôi phục dữ liệu mẫu
+
+Dùng khi cần xóa toàn bộ dữ liệu thay đổi trong quá trình kiểm thử và đưa hệ thống về trạng thái sạch ban đầu:
+
+```sh
+docker compose down -v
 docker compose up -d --build
 ```
 
-Sau khi các container ở trạng thái `healthy`:
-
-* Swagger UI tích hợp trong Flask: `http://localhost:5000/docs`
-* Swagger UI container độc lập trỏ backend thật: `http://localhost:8080`
-* API Base URL: `http://localhost:5000/api/v1`
-
 ### Kiểm tra nhanh bằng cURL
 
-Kiểm tra trạng thái sống của service và kết nối PostgreSQL thật:
+Kiểm tra kết nối PostgreSQL thật và trạng thái dịch vụ:
 
 ```sh
 curl -i http://localhost:5000/api/v1/health
 ```
 
-Kiểm tra phát video mẫu với HTTP Byte-Range `206 Partial Content`:
+Kiểm tra phát video mẫu chuẩn HTTP Byte-Range `206 Partial Content`:
 
 ```sh
 curl -i -H "Range: bytes=0-1023" http://localhost:5000/media/sintel-sample.mp4
 ```
 
-### Chạy bộ kiểm thử tự động
+### Chạy Automated Tests
+
+Chạy toàn bộ bộ kiểm thử `pytest` và đo coverage:
 
 ```sh
 docker compose run --rm --no-deps -v "$PWD/tests:/app/tests:ro" backend python -m pytest -v /app/tests/pytest
 ```
 
-Dừng các dịch vụ Docker:
+Chạy kiểm thử tích hợp Postman / Newman 23 requests trên Docker PostgreSQL 15 thật:
 
 ```sh
-docker compose down
+npx --yes newman run tests/postman/mnp-week13-qa.postman_collection.json \
+  -e tests/postman/mnp-local.postman_environment.json \
+  --reporters cli
 ```
 
-## Chạy thử bằng Mock Server
+---
 
-Nếu chỉ cần kiểm thử hợp đồng API bằng Prism mà không bật Flask và PostgreSQL, xem hướng dẫn tại [`mock/README.md`](mock/README.md) hoặc chạy:
+## Phương án chạy dự phòng Offline
+
+Trong trường hợp không dùng Docker, có thể chạy trực tiếp Flask backend với SQLite cục bộ cùng script nạp dữ liệu mẫu và kịch bản chi tiết tại [`docs/demo/demo-script-w14.md`](docs/demo/demo-script-w14.md).
 
 ```sh
-docker compose -f mock/docker-compose.mock.yml up -d
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+export DATABASE_URL="sqlite:///mnp_offline.db"
+alembic upgrade head
+python scripts/seed.py
+python run.py
 ```
+
+---
+
+## Tài liệu tham khảo nội bộ
+
+* Kịch bản Demo chính và dự phòng Tuần 14: [`docs/demo/demo-script-w14.md`](docs/demo/demo-script-w14.md)
+* Kiến trúc hệ thống và phân tầng nội bộ: [`docs/design/architecture.md`](docs/design/architecture.md)
+* Thiết kế dữ liệu và tách Resource Model khỏi DB Schema: [`docs/design/resource-vs-db.md`](docs/design/resource-vs-db.md)
+* Quy ước REST API và chuẩn lỗi RFC 7807: [`docs/api/api-conventions.md`](docs/api/api-conventions.md)
+* Cấu hình Prism Mock Server Tuần 12: [`mock/README.md`](mock/README.md)
