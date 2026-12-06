@@ -174,3 +174,7 @@ desktop.ini
 
 # Keep current .drawio sources, SVG previews and YAML deliverables trackable.
 # Reference PDFs and old archive copies are local-only, not Week 12 deliverables.
+
+# Frontend Node dependencies & production build output
+node_modules/
+frontend/dist/

@@ -9,3 +9,5 @@ __pycache__
 old_exercise
 docs
 mock
+node_modules
+frontend/dist
