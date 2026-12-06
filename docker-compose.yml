@@ -70,6 +70,20 @@ services:
     networks:
       - mnp-net
 
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mnp-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - mnp-net
+
 volumes:
   postgres_data:
 
