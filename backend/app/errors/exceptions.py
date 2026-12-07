@@ -30,6 +30,18 @@ def bad_request(detail: str) -> ProblemDetailsError:
     )
 
 
+def unsupported_media_type(
+    detail: str = "Header 'Content-Type' phải là 'application/json'.",
+) -> ProblemDetailsError:
+    return ProblemDetailsError(
+        status=415,
+        error_code="BAD_REQUEST",
+        title="Unsupported Media Type",
+        detail=detail,
+        error_slug="bad-request",
+    )
+
+
 def validation_error(errors: list[dict[str, str]], detail: str | None = None) -> ProblemDetailsError:
     return ProblemDetailsError(
         status=422,
