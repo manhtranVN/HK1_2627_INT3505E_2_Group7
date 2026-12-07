@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import uuid
-
-from flask import Flask, Response, jsonify, request
+from flask import Flask, Response, g, has_request_context, jsonify, request
 from werkzeug.exceptions import HTTPException
 
 from app.errors.exceptions import ProblemDetailsError, internal_server_error
+from app.logging_middleware import get_trace_id, log_unhandled_exception
 
 _HTTP_MAP = {
     400: ("BAD_REQUEST", "Bad Request", "bad-request"),
@@ -23,13 +22,17 @@ _HTTP_MAP = {
 
 def build_problem_response(err: ProblemDetailsError) -> Response:
     """Serialize a ProblemDetailsError into an application/problem+json Response."""
+    trace_id = get_trace_id()
+    if has_request_context():
+        g.error_code = err.error_code
+
     payload: dict = {
         "type": f"https://api.mnp.local/errors/{err.error_slug}",
         "title": err.title,
         "status": err.status,
         "detail": err.detail,
-        "instance": request.path if request else "/",
-        "traceId": str(uuid.uuid4()),
+        "instance": request.path if has_request_context() else "/",
+        "traceId": trace_id,
         "errorCode": err.error_code,
     }
     if err.errors:
@@ -37,6 +40,7 @@ def build_problem_response(err: ProblemDetailsError) -> Response:
     response = jsonify(payload)
     response.status_code = err.status
     response.mimetype = "application/problem+json"
+    response.headers["X-Trace-Id"] = trace_id
     return response
 
 
@@ -67,5 +71,6 @@ def register_error_handlers(app: Flask) -> None:
 
     @app.errorhandler(Exception)
     def handle_unexpected_exception(err: Exception) -> Response:
-        app.logger.exception("Unhandled exception on %s %s", request.method, request.path, exc_info=err)
+        trace_id = get_trace_id()
+        log_unhandled_exception(err, trace_id=trace_id)
         return build_problem_response(internal_server_error())
