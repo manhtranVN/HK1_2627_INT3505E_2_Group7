@@ -1,0 +1,138 @@
+(node:34772) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+MNP Week 13 QA Suite (E2E, AI, Negative 4xx, Anti-IDOR)
+
+□ 1. System & Catalog (Happy Path)
+└ GET /health
+  GET http://127.0.0.1:5000/api/v1/health [200 OK, 310B, 34ms]
+  √  Status 200 OK
+  √  Health payload ok
+
+└ GET /genres
+  GET http://127.0.0.1:5000/api/v1/genres [200 OK, 984B, 12ms]
+  √  Status 200 OK
+  √  Genres non-empty
+
+└ GET /movies?genre=animation
+  GET http://127.0.0.1:5000/api/v1/movies?genre=animation [200 OK, 4.57kB, 30ms]
+  √  Status 200 OK
+  √  Only published movies returned
+
+└ GET /movies/{{sintelId}}/similar?limit=5
+  GET http://127.0.0.1:5000/api/v1/movies/30000000-0000-4000-8000-000000000001/similar?limit=5 [200 OK, 3.66kB, 36ms]
+  √  Status 200 OK
+  √  Valid strategy & excludes source movie
+
+□ 2. Auth, /me/* & AI Recommendations E2E
+└ POST /auth/login (Admin)
+  POST http://127.0.0.1:5000/api/v1/auth/login [200 OK, 685B, 381ms]
+  √  Admin login 200 OK
+
+└ POST /auth/register (QA User A)
+  POST http://127.0.0.1:5000/api/v1/auth/register [201 CREATED, 732B, 380ms]
+  √  Register User A 201 Created
+
+└ GET /me/recommendations (Cold-start popular_fallback)
+  GET http://127.0.0.1:5000/api/v1/me/recommendations?limit=5 [200 OK, 3.65kB, 17ms]
+  √  Status 200 OK
+  √  Strategy popular_fallback with modelVersion null
+
+└ PUT /me/preferences/genres (User A selects Animation)
+  PUT http://127.0.0.1:5000/api/v1/me/preferences/genres [200 OK, 357B, 23ms]
+  √  Status 200 OK
+
+└ GET /me/recommendations (Cold-start genre_fallback)
+  GET http://127.0.0.1:5000/api/v1/me/recommendations?limit=5 [200 OK, 3.67kB, 17ms]
+  √  Status 200 OK
+  √  Strategy genre_fallback with modelVersion null
+
+└ PUT /me/favorites/{{sintelId}} (1st call -> 201)
+  PUT http://127.0.0.1:5000/api/v1/me/favorites/30000000-0000-4000-8000-000000000001 [201 CREATED, 922B, 39ms]
+  √  First favorite returns 201 Created
+
+└ PUT /me/favorites/{{sintelId}} (2nd call -> 200 Idempotent)
+  PUT http://127.0.0.1:5000/api/v1/me/favorites/30000000-0000-4000-8000-000000000001 [200 OK, 848B, 12ms]
+  √  Repeated favorite returns 200 OK
+  √  createdAt preserved
+
+└ PUT /me/ratings/{{sintelId}} (score 5.0)
+  PUT http://127.0.0.1:5000/api/v1/me/ratings/30000000-0000-4000-8000-000000000001 [200 OK, 303B, 25ms]
+  √  Rating saved 200 OK
+
+└ GET /me/recommendations (Personalized content_based)
+  GET http://127.0.0.1:5000/api/v1/me/recommendations?limit=5 [200 OK, 3.95kB, 32ms]
+  √  Status 200 OK
+  √  Strategy content_based with modelVersion 1.0.0
+
+□ 3. Negative Cases (RFC 7807 400/401/403/404/409/422)
+└ 400 Bad Request - Invalid UUID
+  GET http://127.0.0.1:5000/api/v1/movies/not-a-uuid/similar [400 BAD REQUEST, 515B, 6ms]
+  √  Status 400
+  √  RFC 7807 Content-Type
+
+└ 401 Unauthorized - Missing JWT
+  GET http://127.0.0.1:5000/api/v1/me/recommendations [401 UNAUTHORIZED, 555B, 5ms]
+  √  Status 401
+  √  RFC 7807 Content-Type
+
+└ 403 Forbidden - Regular user calls Admin API
+  POST http://127.0.0.1:5000/api/v1/genres [403 FORBIDDEN, 500B, 9ms]
+  √  Status 403
+  √  RFC 7807 Content-Type
+
+└ 404 Not Found - Hidden movie masked
+  GET http://127.0.0.1:5000/api/v1/movies/30000000-0000-4000-8000-000000000011 [404 NOT FOUND, 541B, 10ms]
+  √  Status 404
+  √  RFC 7807 Content-Type
+
+└ 409 Conflict - Duplicate Email
+  POST http://127.0.0.1:5000/api/v1/auth/register [409 CONFLICT, 537B, 8ms]
+  √  Status 409
+  √  RFC 7807 Content-Type
+
+└ 422 Validation Error - Invalid Rating Score 4.7
+  PUT http://127.0.0.1:5000/api/v1/me/ratings/30000000-0000-4000-8000-000000000001 [422 UNPROCESSABLE ENTITY, 734B, 7ms]
+  √  Status 422
+  √  RFC 7807 Content-Type
+
+└ 422 Validation Error - Invalid Recommendation Limit 99
+  GET http://127.0.0.1:5000/api/v1/me/recommendations?limit=99 [422 UNPROCESSABLE ENTITY, 699B, 10ms]
+  √  Status 422
+  √  RFC 7807 Content-Type
+
+□ 4. Anti-IDOR Isolation (User B vs User A)
+└ POST /auth/register (QA User B)
+  POST http://127.0.0.1:5000/api/v1/auth/register [201 CREATED, 732B, 399ms]
+  √  Register User B 201 Created
+
+└ GET /me/favorites (User B sees empty list)
+  GET http://127.0.0.1:5000/api/v1/me/favorites [200 OK, 302B, 15ms]
+  √  Status 200 OK
+  √  User B does not see User A favorites
+
+└ GET /me/preferences/genres (User B sees empty list)
+  GET http://127.0.0.1:5000/api/v1/me/preferences/genres [200 OK, 225B, 9ms]
+  √  Status 200 OK
+  √  User B does not see User A preferences
+
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                23 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                23 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 0 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │                40 │                 0 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 3.3s                                        │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 25.16kB (approx)                           │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 65ms [min: 5ms, max: 399ms, s.d.: 124ms] │
+└─────────────────────────────────────────────────────────────────┘

@@ -519,7 +519,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
-                  "pm.test('User B does not see User A preferences', () => pm.expect(pm.response.json().items.length).to.eql(0));"
+                  "pm.test('User B does not see User A preferences', () => { const d = pm.response.json(); pm.expect(d.genreIds).to.eql([]); pm.expect(d.genres).to.eql([]); });"
                 ]
               }
             }
