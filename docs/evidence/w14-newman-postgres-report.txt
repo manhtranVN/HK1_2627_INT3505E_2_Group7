@@ -1,0 +1,144 @@
+# MNP Week 14 Regression Report - Postman/Newman (23 requests)
+# Date: 2026-12-08 23:23:46 +07:00
+# Branch: feat/w14-ai-qa-report (based on main@a75b4e2 with all W14 branches merged)
+# Backend target: Flask W14 real server + Alembic upgrade head + scripts/seed.py
+# Note: Executed on local SQLite fallback (Docker Desktop not installed on this workstation; PostgreSQL 15 DDL verified by pytest Alembic offline test, previous Docker PostgreSQL 15 run preserved in w13-newman-postgres-report.txt).
+
+(node:41128) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+MNP Week 13 QA Suite (E2E, AI, Negative 4xx, Anti-IDOR)
+
+□ 1. System & Catalog (Happy Path)
+└ GET /health
+  GET http://127.0.0.1:5000/api/v1/health [200 OK, 413B, 29ms]
+  √  Status 200 OK
+  √  Health payload ok
+
+└ GET /genres
+  GET http://127.0.0.1:5000/api/v1/genres [200 OK, 1.09kB, 13ms]
+  √  Status 200 OK
+  √  Genres non-empty
+
+└ GET /movies?genre=animation
+  GET http://127.0.0.1:5000/api/v1/movies?genre=animation [200 OK, 4.67kB, 19ms]
+  √  Status 200 OK
+  √  Only published movies returned
+
+└ GET /movies/{{sintelId}}/similar?limit=5
+  GET http://127.0.0.1:5000/api/v1/movies/30000000-0000-4000-8000-000000000001/similar?limit=5 [200 OK, 3.77kB, 23ms]
+  √  Status 200 OK
+  √  Valid strategy & excludes source movie
+
+□ 2. Auth, /me/* & AI Recommendations E2E
+└ POST /auth/login (Admin)
+  POST http://127.0.0.1:5000/api/v1/auth/login [200 OK, 788B, 224ms]
+  √  Admin login 200 OK
+
+└ POST /auth/register (QA User A)
+  POST http://127.0.0.1:5000/api/v1/auth/register [201 CREATED, 835B, 232ms]
+  √  Register User A 201 Created
+
+└ GET /me/recommendations (Cold-start popular_fallback)
+  GET http://127.0.0.1:5000/api/v1/me/recommendations?limit=5 [200 OK, 3.76kB, 11ms]
+  √  Status 200 OK
+  √  Strategy popular_fallback with modelVersion null
+
+└ PUT /me/preferences/genres (User A selects Animation)
+  PUT http://127.0.0.1:5000/api/v1/me/preferences/genres [200 OK, 460B, 13ms]
+  √  Status 200 OK
+
+└ GET /me/recommendations (Cold-start genre_fallback)
+  GET http://127.0.0.1:5000/api/v1/me/recommendations?limit=5 [200 OK, 3.77kB, 9ms]
+  √  Status 200 OK
+  √  Strategy genre_fallback with modelVersion null
+
+└ PUT /me/favorites/{{sintelId}} (1st call -> 201)
+  PUT http://127.0.0.1:5000/api/v1/me/favorites/30000000-0000-4000-8000-000000000001 [201 CREATED, 1.02kB, 17ms]
+  √  First favorite returns 201 Created
+
+└ PUT /me/favorites/{{sintelId}} (2nd call -> 200 Idempotent)
+  PUT http://127.0.0.1:5000/api/v1/me/favorites/30000000-0000-4000-8000-000000000001 [200 OK, 951B, 6ms]
+  √  Repeated favorite returns 200 OK
+  √  createdAt preserved
+
+└ PUT /me/ratings/{{sintelId}} (score 5.0)
+  PUT http://127.0.0.1:5000/api/v1/me/ratings/30000000-0000-4000-8000-000000000001 [200 OK, 406B, 13ms]
+  √  Rating saved 200 OK
+
+└ GET /me/recommendations (Personalized content_based)
+  GET http://127.0.0.1:5000/api/v1/me/recommendations?limit=5 [200 OK, 4.06kB, 16ms]
+  √  Status 200 OK
+  √  Strategy content_based with modelVersion 1.0.0
+
+□ 3. Negative Cases (RFC 7807 400/401/403/404/409/422)
+└ 400 Bad Request - Invalid UUID
+  GET http://127.0.0.1:5000/api/v1/movies/not-a-uuid/similar [400 BAD REQUEST, 618B, 4ms]
+  √  Status 400
+  √  RFC 7807 Content-Type
+
+└ 401 Unauthorized - Missing JWT
+  GET http://127.0.0.1:5000/api/v1/me/recommendations [401 UNAUTHORIZED, 658B, 4ms]
+  √  Status 401
+  √  RFC 7807 Content-Type
+
+└ 403 Forbidden - Regular user calls Admin API
+  POST http://127.0.0.1:5000/api/v1/genres [403 FORBIDDEN, 603B, 6ms]
+  √  Status 403
+  √  RFC 7807 Content-Type
+
+└ 404 Not Found - Hidden movie masked
+  GET http://127.0.0.1:5000/api/v1/movies/30000000-0000-4000-8000-000000000011 [404 NOT FOUND, 644B, 5ms]
+  √  Status 404
+  √  RFC 7807 Content-Type
+
+└ 409 Conflict - Duplicate Email
+  POST http://127.0.0.1:5000/api/v1/auth/register [409 CONFLICT, 640B, 5ms]
+  √  Status 409
+  √  RFC 7807 Content-Type
+
+└ 422 Validation Error - Invalid Rating Score 4.7
+  PUT http://127.0.0.1:5000/api/v1/me/ratings/30000000-0000-4000-8000-000000000001 [422 UNPROCESSABLE ENTITY, 837B, 7ms]
+  √  Status 422
+  √  RFC 7807 Content-Type
+
+└ 422 Validation Error - Invalid Recommendation Limit 99
+  GET http://127.0.0.1:5000/api/v1/me/recommendations?limit=99 [422 UNPROCESSABLE ENTITY, 802B, 4ms]
+  √  Status 422
+  √  RFC 7807 Content-Type
+
+□ 4. Anti-IDOR Isolation (User B vs User A)
+└ POST /auth/register (QA User B)
+  POST http://127.0.0.1:5000/api/v1/auth/register [201 CREATED, 835B, 229ms]
+  √  Register User B 201 Created
+
+└ GET /me/favorites (User B sees empty list)
+  GET http://127.0.0.1:5000/api/v1/me/favorites [200 OK, 405B, 11ms]
+  √  Status 200 OK
+  √  User B does not see User A favorites
+
+└ GET /me/preferences/genres (User B sees empty list)
+  GET http://127.0.0.1:5000/api/v1/me/preferences/genres [200 OK, 328B, 7ms]
+  √  Status 200 OK
+  √  User B does not see User A preferences
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                23 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                23 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 0 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                40 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 2.7s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 25.16kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 39ms [min: 4ms, max: 232ms, s.d.: 73ms] │
+└────────────────────────────────────────────────────────────────┘

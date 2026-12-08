@@ -98,8 +98,13 @@ def _sort_scored_candidates(
     scored: list[tuple[MovieWithStats, float, str]],
     limit: int,
 ) -> list[dict]:
-    """Deterministic ordering: score descending, then movie.id ascending."""
-    scored.sort(key=lambda row: (-round(row[1], 6), str(row[0].movie.id)))
+    """Deterministic ordering: clamped serialized score descending, then movie.id ascending."""
+    scored.sort(
+        key=lambda row: (
+            -round(max(0.0, min(1.0, float(row[1]))), 4),
+            str(row[0].movie.id),
+        )
+    )
     return [
         serialize_recommendation_item(
             entry.movie,
