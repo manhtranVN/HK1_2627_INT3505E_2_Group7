@@ -1,24 +1,22 @@
 # MNP — Movie Navigator Promax
 
-Đồ án INT3505E · Nhóm 7
-
 MNP là nền tảng khám phá, xem phim mẫu và gợi ý phim cá nhân hóa theo nội dung, được xây dựng theo kiến trúc **Flask Modular Monolith 4 lớp** kết nối **PostgreSQL 15**, tích hợp **AI TF-IDF + Cosine Similarity** và giao diện **React Web & Admin UI**, tuân thủ đầy đủ hợp đồng **OpenAPI 3.0.3** với 21 operations cùng endpoint phát video chuẩn **HTTP Byte-Range `206 Partial Content`**. Xem [Project Brief](docs/project-brief.md) để nắm phạm vi MVP và bài toán cốt lõi.
 
 ---
 
 ## Cấu trúc repository
 
-| Thư mục / Tệp | Nội dung |
-| --- | --- |
-| [`backend/`](backend/) | Mã nguồn Flask 4 lớp, 8 ORM models, Alembic migrations, `scripts/seed.py`, Dockerfile và entrypoint. |
-| [`frontend/`](frontend/) | Ứng dụng React + Vite + TypeScript cho người dùng và trang quản trị Admin UI cùng Nginx proxy. |
-| [`docker-compose.yml`](docker-compose.yml) | Cấu hình khởi chạy full-stack gồm PostgreSQL 15, Flask backend, Frontend và Swagger UI. |
-| [`.env.example`](.env.example) | Mẫu biến môi trường dùng cho Docker Compose và chạy cục bộ. |
-| [`openapi/`](openapi/) | Hợp đồng API OpenAPI 3.0.3 chuẩn cho toàn bộ 21 operations và schema lỗi RFC 7807. |
-| [`static/videos/`](static/videos/) | Các tệp video mẫu `.mp4` phục vụ kiểm thử HTTP `206` và tài liệu ghi công Blender CC BY 3.0. |
-| [`tests/`](tests/) | Bộ kiểm thử tự động `pytest` và Postman / Newman collection 23 requests. |
-| [`docs/`](docs/) | Kiến trúc hệ thống, mô hình dữ liệu, phân tích API design patterns, kịch bản demo và bằng chứng test. |
-| [`mock/`](mock/) | Cấu hình Prism Mock Server độc lập từ Tuần 12. |
+| Thư mục / Tệp                            | Nội dung                                                                                                            |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [`backend/`](backend/)                     | Mã nguồn Flask 4 lớp, 8 ORM models, Alembic migrations, `scripts/seed.py`, Dockerfile và entrypoint.           |
+| [`frontend/`](frontend/)                   | Ứng dụng React + Vite + TypeScript cho người dùng và trang quản trị Admin UI cùng Nginx proxy.              |
+| [`docker-compose.yml`](docker-compose.yml) | Cấu hình khởi chạy full-stack gồm PostgreSQL 15, Flask backend, Frontend và Swagger UI.                        |
+| [`.env.example`](.env.example)             | Mẫu biến môi trường dùng cho Docker Compose và chạy cục bộ.                                                |
+| [`openapi/`](openapi/)                     | Hợp đồng API OpenAPI 3.0.3 chuẩn cho toàn bộ 21 operations và schema lỗi RFC 7807.                           |
+| [`static/videos/`](static/videos/)         | Các tệp video mẫu `.mp4` phục vụ kiểm thử HTTP `206` và tài liệu ghi công Blender CC BY 3.0.          |
+| [`tests/`](tests/)                         | Bộ kiểm thử tự động `pytest` và Postman / Newman collection 23 requests.                                    |
+| [`docs/`](docs/)                           | Kiến trúc hệ thống, mô hình dữ liệu, phân tích API design patterns, kịch bản demo và bằng chứng test. |
+| [`mock/`](mock/)                           | Cấu hình Prism Mock Server độc lập từ Tuần 12.                                                                |
 
 ---
 
@@ -56,11 +54,11 @@ Khi khởi động, container `mnp-backend` tự động đợi PostgreSQL sẵn
 
 Script `backend/scripts/seed.py` nạp sẵn 3 tài khoản, 8 thể loại và 12 bộ phim:
 
-| Vai trò | Email | Mật khẩu | Mục đích sử dụng |
-| --- | --- | --- | --- |
-| `admin` | `admin@mnp.local` | `AdminDemo123!` | Quản trị danh mục phim, tạo thể loại, chuyển trạng thái `hidden` tại `/admin`. |
-| `user` | `minh.nguyen@example.com` | `UserDemo123!` | Kiểm thử luồng người dùng có lịch sử tương tác, đánh giá, gợi ý cá nhân hóa. |
-| `user` | `lan.tran@example.com` | `UserDemo123!` | Kiểm thử cô lập dữ liệu cá nhân chống IDOR giữa hai tài khoản khác nhau. |
+| Vai trò  | Email                       | Mật khẩu        | Mục đích sử dụng                                                                            |
+| --------- | --------------------------- | ----------------- | ------------------------------------------------------------------------------------------------ |
+| `admin` | `admin@mnp.local`         | `AdminDemo123!` | Quản trị danh mục phim, tạo thể loại, chuyển trạng thái `hidden` tại `/admin`.     |
+| `user`  | `minh.nguyen@example.com` | `UserDemo123!`  | Kiểm thử luồng người dùng có lịch sử tương tác, đánh giá, gợi ý cá nhân hóa. |
+| `user`  | `lan.tran@example.com`    | `UserDemo123!`  | Kiểm thử cô lập dữ liệu cá nhân chống IDOR giữa hai tài khoản khác nhau.            |
 
 Trong 12 phim mẫu có 3 phim công khai gắn tệp video mẫu `.mp4` phục vụ phát trực tuyến HTTP `206` gồm `Sintel`, `Big Buck Bunny`, `Tears of Steel`, 7 phim công khai chỉ có metadata và 2 phim ở trạng thái `hidden` để kiểm chứng cơ chế trả `404` với người dùng thường.
 
@@ -100,10 +98,10 @@ curl -i -H "Range: bytes=0-1023" http://localhost:5000/media/sintel-sample.mp4
 
 ### Chạy Automated Tests
 
-Chạy toàn bộ bộ kiểm thử `pytest` và đo coverage:
+Chạy toàn bộ bộ kiểm thử `pytest` kèm báo cáo coverage:
 
 ```sh
-docker compose run --rm --no-deps -v "$PWD/tests:/app/tests:ro" backend python -m pytest -v /app/tests/pytest
+docker compose run --rm --no-deps -v "$PWD/tests:/app/tests:ro" backend python -m pytest -v --cov=app --cov-report=term-missing /app/tests/pytest
 ```
 
 Chạy kiểm thử tích hợp Postman / Newman 23 requests trên Docker PostgreSQL 15 thật:
@@ -118,9 +116,10 @@ npx --yes newman run tests/postman/mnp-week13-qa.postman_collection.json \
 
 ## Phương án chạy dự phòng Offline
 
-Trong trường hợp không dùng Docker, có thể chạy trực tiếp Flask backend với SQLite cục bộ cùng script nạp dữ liệu mẫu và kịch bản chi tiết tại [`docs/demo/demo-script-w14.md`](docs/demo/demo-script-w14.md).
+Khi không dùng Docker, chạy trực tiếp Flask backend bằng SQLite cục bộ và Frontend qua Vite (xem chi tiết tại [`docs/demo/demo-script-w14.md`](docs/demo/demo-script-w14.md)):
 
 ```sh
+# Terminal 1: Backend Flask + SQLite
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate
@@ -131,11 +130,19 @@ python scripts/seed.py
 python run.py
 ```
 
+```sh
+# Terminal 2: Frontend React (Vite)
+cd frontend
+npm install
+npm run dev
+```
+
 ---
 
 ## Tài liệu tham khảo nội bộ
 
 * Kịch bản Demo chính và dự phòng Tuần 14: [`docs/demo/demo-script-w14.md`](docs/demo/demo-script-w14.md)
+* Phân tích API Design Patterns và Trade-offs: [`docs/design/api-patterns-and-tradeoffs.md`](docs/design/api-patterns-and-tradeoffs.md)
 * Kiến trúc hệ thống và phân tầng nội bộ: [`docs/design/architecture.md`](docs/design/architecture.md)
 * Thiết kế dữ liệu và tách Resource Model khỏi DB Schema: [`docs/design/resource-vs-db.md`](docs/design/resource-vs-db.md)
 * Quy ước REST API và chuẩn lỗi RFC 7807: [`docs/api/api-conventions.md`](docs/api/api-conventions.md)
