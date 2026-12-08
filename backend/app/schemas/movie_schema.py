@@ -33,8 +33,11 @@ def parse_bool_query(raw: str | None, param_name: str, default: bool = False) ->
 def parse_int_query(raw: str | None, param_name: str) -> int | None:
     if raw is None:
         return None
+    stripped = raw.strip()
+    if not stripped or "_" in stripped:
+        raise bad_request(f"Tham số '{param_name}' phải là số nguyên hợp lệ.")
     try:
-        return int(raw)
+        return int(stripped)
     except ValueError as exc:
         raise bad_request(f"Tham số '{param_name}' phải là số nguyên hợp lệ.") from exc
 

@@ -9,16 +9,21 @@ from urllib.parse import urlparse
 
 from flask import request
 
-from app.errors.exceptions import bad_request, validation_error
+from app.errors.exceptions import bad_request, unsupported_media_type, validation_error
 
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 def parse_json_object() -> dict:
-    """Parse JSON request body strictly, raising 400 on syntax/type errors."""
-    if not request.data or not request.get_data(cache=True, as_text=True).strip():
+    """Parse JSON request body strictly, raising 415 on wrong Content-Type and 400 on syntax/type errors."""
+    raw_bytes = request.get_data(cache=True)
+    if not raw_bytes or not raw_bytes.strip():
+        if request.mimetype and not request.is_json:
+            raise unsupported_media_type("Header 'Content-Type' phải là 'application/json'.")
         raise bad_request("Request body JSON là bắt buộc.")
+    if not request.is_json:
+        raise unsupported_media_type("Header 'Content-Type' phải là 'application/json'.")
     try:
         payload = request.get_json(force=False, silent=False)
     except Exception as exc:
@@ -28,10 +33,14 @@ def parse_json_object() -> dict:
     return payload
 
 
-def parse_uuid_v4(raw_value: str, param_name: str = "movieId") -> uuid.UUID:
+def parse_uuid_v4(raw_value: str | uuid.UUID, param_name: str = "movieId") -> uuid.UUID:
     """Parse a strict UUID string, raising 400 BAD_REQUEST if invalid."""
+    if isinstance(raw_value, uuid.UUID):
+        return raw_value
+    if not isinstance(raw_value, str) or not raw_value:
+        raise bad_request(f"Tham số '{param_name}' không đúng định dạng UUID.")
     try:
-        parsed = uuid.UUID(str(raw_value))
+        parsed = uuid.UUID(raw_value)
     except (ValueError, TypeError, AttributeError) as exc:
         raise bad_request(f"Tham số '{param_name}' không đúng định dạng UUID.") from exc
     return parsed
@@ -42,7 +51,7 @@ def is_valid_uri(value: str) -> bool:
     if not isinstance(value, str) or not value.strip() or any(ch.isspace() for ch in value):
         return False
     parsed = urlparse(value)
-    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+    return parsed.scheme in ("http", "https") and bool(parsed.netloc) and bool(parsed.hostname)
 
 
 def is_valid_slug(value: str) -> bool:

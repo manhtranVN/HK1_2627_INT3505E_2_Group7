@@ -6,9 +6,9 @@ from datetime import datetime, timezone
 
 from werkzeug.datastructures import MultiDict
 
-from app.errors.exceptions import bad_request, validation_error
+from app.errors.exceptions import validation_error
 from app.models.movie import Movie
-from app.schemas.movie_schema import serialize_movie_summary
+from app.schemas.movie_schema import parse_int_query, serialize_movie_summary
 from app.schemas.validators import to_iso_utc
 
 DEFAULT_RECOMMENDATION_LIMIT = 10
@@ -18,14 +18,9 @@ MAX_RECOMMENDATION_LIMIT = 50
 
 def parse_recommendation_limit_query(args: MultiDict) -> int:
     """Parse and validate `?limit=` query parameter (1..50, default 10)."""
-    raw = args.get("limit")
-    if raw is None:
+    limit = parse_int_query(args.get("limit"), "limit")
+    if limit is None:
         return DEFAULT_RECOMMENDATION_LIMIT
-
-    try:
-        limit = int(raw)
-    except ValueError as exc:
-        raise bad_request("Tham số 'limit' phải là số nguyên hợp lệ.") from exc
 
     if not (MIN_RECOMMENDATION_LIMIT <= limit <= MAX_RECOMMENDATION_LIMIT):
         raise validation_error(

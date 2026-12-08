@@ -1,0 +1,147 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.3, pytest-9.2.0, pluggy-1.7.0 -- G:\code\HK1_2627_INT3505E_2_Group7\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: G:\code\HK1_2627_INT3505E_2_Group7
+configfile: pytest.ini
+testpaths: tests/pytest
+plugins: cov-7.1.0
+collecting ... collected 85 items
+
+tests/pytest/test_auth.py::test_register_login_and_me_happy_path PASSED  [  1%]
+tests/pytest/test_auth.py::test_register_ignores_client_supplied_role_and_blocks_duplicate_email PASSED [  2%]
+tests/pytest/test_auth.py::test_auth_validation_and_error_cases PASSED   [  3%]
+tests/pytest/test_db_migration_and_seed.py::test_alembic_upgrade_schema_constraints_and_downgrade PASSED [  4%]
+tests/pytest/test_db_migration_and_seed.py::test_alembic_generates_postgresql_ddl_offline PASSED [  5%]
+tests/pytest/test_db_migration_and_seed.py::test_seed_script_is_idempotent_and_satisfies_week13_baseline PASSED [  7%]
+tests/pytest/test_e2e_and_security.py::test_full_e2e_user_journey_from_register_to_recommendations PASSED [  8%]
+tests/pytest/test_e2e_and_security.py::test_negative_rfc7807_matrix_400_401_403_404_409_422 PASSED [  9%]
+tests/pytest/test_e2e_and_security.py::test_cross_user_anti_idor_isolation_including_recommendations PASSED [ 10%]
+tests/pytest/test_genres.py::test_list_and_create_genre_rbac_and_conflict PASSED [ 11%]
+tests/pytest/test_health_and_docs.py::test_health_ok PASSED              [ 12%]
+tests/pytest/test_health_and_docs.py::test_swagger_ui_and_openapi_spec PASSED [ 14%]
+tests/pytest/test_health_and_docs.py::test_unknown_route_returns_rfc7807_404 PASSED [ 15%]
+tests/pytest/test_logging_and_edge_cases.py::test_structured_logging_emits_required_fields_and_header_for_success PASSED [ 16%]
+tests/pytest/test_logging_and_edge_cases.py::test_structured_logging_trace_id_reuse_and_injection_rejection PASSED [ 17%]
+tests/pytest/test_logging_and_edge_cases.py::test_structured_logging_trace_id_matches_rfc7807_across_4xx_errors PASSED [ 18%]
+tests/pytest/test_logging_and_edge_cases.py::test_structured_logging_500_unhandled_exception_correlates_trace_id_and_redacts PASSED [ 20%]
+tests/pytest/test_logging_and_edge_cases.py::test_logs_never_expose_password_jwt_or_authorization_header PASSED [ 21%]
+tests/pytest/test_logging_and_edge_cases.py::test_logging_helpers_sanitization_and_non_testing_logger_config PASSED [ 22%]
+tests/pytest/test_logging_and_edge_cases.py::test_empty_catalog_and_page_exceeding_total_pages PASSED [ 23%]
+tests/pytest/test_logging_and_edge_cases.py::test_seeded_catalog_and_me_pages_exceeding_total_pages PASSED [ 24%]
+tests/pytest/test_logging_and_edge_cases.py::test_me_interactions_on_hidden_movie_with_video_return_404_for_user_and_admin PASSED [ 25%]
+tests/pytest/test_logging_and_edge_cases.py::test_missing_or_wrong_content_type_returns_rfc7807_415 PASSED [ 27%]
+tests/pytest/test_logging_and_edge_cases.py::test_non_object_or_empty_json_body_returns_rfc7807_400[[]] PASSED [ 28%]
+tests/pytest/test_logging_and_edge_cases.py::test_non_object_or_empty_json_body_returns_rfc7807_400["string"] PASSED [ 29%]
+tests/pytest/test_logging_and_edge_cases.py::test_non_object_or_empty_json_body_returns_rfc7807_400[123] PASSED [ 30%]
+tests/pytest/test_logging_and_edge_cases.py::test_non_object_or_empty_json_body_returns_rfc7807_400[true] PASSED [ 31%]
+tests/pytest/test_logging_and_edge_cases.py::test_non_object_or_empty_json_body_returns_rfc7807_400[null] PASSED [ 32%]
+tests/pytest/test_logging_and_edge_cases.py::test_non_object_or_empty_json_body_returns_rfc7807_400[   ] PASSED [ 34%]
+tests/pytest/test_logging_and_edge_cases.py::test_non_object_or_empty_json_body_returns_rfc7807_400[] PASSED [ 35%]
+tests/pytest/test_logging_and_edge_cases.py::test_wrong_json_field_types_return_rfc7807_422 PASSED [ 36%]
+tests/pytest/test_logging_and_edge_cases.py::test_rating_invalid_boundaries_including_nan_return_422[{"score": 0.5}] PASSED [ 37%]
+tests/pytest/test_logging_and_edge_cases.py::test_rating_invalid_boundaries_including_nan_return_422[{"score": 5.5}] PASSED [ 38%]
+tests/pytest/test_logging_and_edge_cases.py::test_rating_invalid_boundaries_including_nan_return_422[{"score": NaN}] PASSED [ 40%]
+tests/pytest/test_logging_and_edge_cases.py::test_rating_invalid_boundaries_including_nan_return_422[{"score": Infinity}] PASSED [ 41%]
+tests/pytest/test_logging_and_edge_cases.py::test_rating_invalid_boundaries_including_nan_return_422[{"score": -Infinity}] PASSED [ 42%]
+tests/pytest/test_logging_and_edge_cases.py::test_rating_invalid_boundaries_including_nan_return_422[{"score": "NaN"}] PASSED [ 43%]
+tests/pytest/test_logging_and_edge_cases.py::test_rating_invalid_boundaries_including_nan_return_422[{"score": null}] PASSED [ 44%]
+tests/pytest/test_logging_and_edge_cases.py::test_rating_invalid_boundaries_including_nan_return_422[{}] PASSED [ 45%]
+tests/pytest/test_logging_and_edge_cases.py::test_rating_valid_boundaries_succeed[1.0] PASSED [ 47%]
+tests/pytest/test_logging_and_edge_cases.py::test_rating_valid_boundaries_succeed[1.5] PASSED [ 48%]
+tests/pytest/test_logging_and_edge_cases.py::test_rating_valid_boundaries_succeed[2.0] PASSED [ 49%]
+tests/pytest/test_logging_and_edge_cases.py::test_rating_valid_boundaries_succeed[3.5] PASSED [ 50%]
+tests/pytest/test_logging_and_edge_cases.py::test_rating_valid_boundaries_succeed[4.5] PASSED [ 51%]
+tests/pytest/test_logging_and_edge_cases.py::test_rating_valid_boundaries_succeed[5.0] PASSED [ 52%]
+tests/pytest/test_logging_and_edge_cases.py::test_limit_boundaries_across_movies_me_and_recommendations PASSED [ 54%]
+tests/pytest/test_me.py::test_all_me_endpoints_require_jwt PASSED        [ 55%]
+tests/pytest/test_me.py::test_favorites_idempotent_put_list_hidden_exclusion_and_delete PASSED [ 56%]
+tests/pytest/test_me.py::test_ratings_upsert_noop_validation_and_movie_aggregation PASSED [ 57%]
+tests/pytest/test_me.py::test_watch_progress_bounds_continue_watching_and_video_requirement PASSED [ 58%]
+tests/pytest/test_me.py::test_genre_preferences_atomic_replace_limits_and_rollback PASSED [ 60%]
+tests/pytest/test_me.py::test_anti_idor_isolation_between_two_users_and_admin_access PASSED [ 61%]
+tests/pytest/test_media.py::test_stream_full_video_without_range_returns_200 PASSED [ 62%]
+tests/pytest/test_media.py::test_stream_video_explicit_byte_range_returns_206 PASSED [ 63%]
+tests/pytest/test_media.py::test_stream_video_open_ended_and_suffix_ranges PASSED [ 64%]
+tests/pytest/test_media.py::test_stream_video_invalid_range_returns_416 PASSED [ 65%]
+tests/pytest/test_media.py::test_stream_missing_or_traversal_returns_rfc7807_404 PASSED [ 67%]
+tests/pytest/test_media.py::test_seeded_movie_stream_url_serves_206_from_static_videos PASSED [ 68%]
+tests/pytest/test_movies.py::test_list_movies_filter_sort_and_hidden_masking PASSED [ 69%]
+tests/pytest/test_movies.py::test_get_movie_detail_and_hidden_protection PASSED [ 70%]
+tests/pytest/test_movies.py::test_admin_create_patch_and_soft_delete_movie PASSED [ 71%]
+tests/pytest/test_movies.py::test_list_movies_query_validation_errors PASSED [ 72%]
+tests/pytest/test_recommendations.py::test_personal_recommendations_requires_auth_and_validates_limit PASSED [ 74%]
+tests/pytest/test_recommendations.py::test_personal_recommendations_three_strategies_cold_start_to_content_based PASSED [ 75%]
+tests/pytest/test_recommendations.py::test_similar_movies_public_content_based_and_hidden_protection PASSED [ 76%]
+tests/pytest/test_recommendations.py::test_similar_movies_empty_result_returns_200_genre_fallback PASSED [ 77%]
+tests/pytest/test_unit_services_and_validators.py::TestCoreValidators::test_parse_uuid_v4_valid_and_invalid PASSED [ 78%]
+tests/pytest/test_unit_services_and_validators.py::TestCoreValidators::test_is_valid_uri PASSED [ 80%]
+tests/pytest/test_unit_services_and_validators.py::TestCoreValidators::test_is_valid_slug PASSED [ 81%]
+tests/pytest/test_unit_services_and_validators.py::TestCoreValidators::test_is_valid_email PASSED [ 82%]
+tests/pytest/test_unit_services_and_validators.py::TestCoreValidators::test_raise_if_errors_and_to_iso_utc PASSED [ 83%]
+tests/pytest/test_unit_services_and_validators.py::TestCoreValidators::test_parse_json_object_in_request_context PASSED [ 84%]
+tests/pytest/test_unit_services_and_validators.py::TestSchemaValidators::test_auth_schema_validators_and_bcrypt_72_byte_limit PASSED [ 85%]
+tests/pytest/test_unit_services_and_validators.py::TestSchemaValidators::test_genre_schema_validator PASSED [ 87%]
+tests/pytest/test_unit_services_and_validators.py::TestSchemaValidators::test_movie_query_and_payload_validators PASSED [ 88%]
+tests/pytest/test_unit_services_and_validators.py::TestSchemaValidators::test_me_and_recommendation_schema_validators PASSED [ 89%]
+tests/pytest/test_unit_services_and_validators.py::TestAuthService::test_register_login_disabled_user_and_profile PASSED [ 90%]
+tests/pytest/test_unit_services_and_validators.py::TestMovieAndGenreServices::test_movie_service_list_sort_filter_and_masking PASSED [ 91%]
+tests/pytest/test_unit_services_and_validators.py::TestMovieAndGenreServices::test_movie_service_create_update_conflicts_and_soft_delete PASSED [ 92%]
+tests/pytest/test_unit_services_and_validators.py::TestMovieAndGenreServices::test_genre_service_duplicate_name_case_insensitive_and_slug PASSED [ 94%]
+tests/pytest/test_unit_services_and_validators.py::TestMeService::test_put_favorite_handles_concurrent_integrity_error_cleanly PASSED [ 95%]
+tests/pytest/test_unit_services_and_validators.py::TestMeService::test_me_service_direct_business_rules_and_idempotency PASSED [ 96%]
+tests/pytest/test_unit_services_and_validators.py::TestSecurityAndConfigUnit::test_password_hash_verify_and_corrupted_hash PASSED [ 97%]
+tests/pytest/test_unit_services_and_validators.py::TestSecurityAndConfigUnit::test_jwt_missing_sub_bad_sub_and_malformed_auth_header PASSED [ 98%]
+tests/pytest/test_unit_services_and_validators.py::TestSecurityAndConfigUnit::test_production_jwt_secret_guard PASSED [100%]
+
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.14.3-final-0 _______________
+
+Name                                                    Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------------------------
+backend\app\__init__.py                                    18      0   100%
+backend\app\api\__init__.py                                21      0   100%
+backend\app\api\auth.py                                    27      0   100%
+backend\app\api\docs.py                                    18      1    94%   56
+backend\app\api\genres.py                                  20      0   100%
+backend\app\api\health.py                                  15      3    80%   21-23
+backend\app\api\me.py                                      64      0   100%
+backend\app\api\media.py                                   61      5    92%   20, 24, 29, 44, 55
+backend\app\api\movies.py                                  44      0   100%
+backend\app\api\recommendations.py                         19      0   100%
+backend\app\config.py                                      36      0   100%
+backend\app\errors\__init__.py                              3      0   100%
+backend\app\errors\exceptions.py                           30      0   100%
+backend\app\errors\handlers.py                             33      0   100%
+backend\app\extensions.py                                  16      0   100%
+backend\app\logging_middleware.py                         112      4    96%   61, 92-94
+backend\app\models\__init__.py                              5      0   100%
+backend\app\models\genre.py                                11      0   100%
+backend\app\models\interactions.py                         33      0   100%
+backend\app\models\movie.py                                32      0   100%
+backend\app\models\user.py                                 16      0   100%
+backend\app\repositories\__init__.py                        6      0   100%
+backend\app\repositories\genre_repository.py               30      1    97%   24
+backend\app\repositories\me_repository.py                  84      0   100%
+backend\app\repositories\movie_repository.py               65      0   100%
+backend\app\repositories\recommendation_repository.py      40      0   100%
+backend\app\repositories\user_repository.py                20      1    95%   18
+backend\app\schemas\__init__.py                             0      0   100%
+backend\app\schemas\auth_schema.py                         37      1    97%   55
+backend\app\schemas\genre_schema.py                        17      0   100%
+backend\app\schemas\me_schema.py                          121      4    97%   69-70, 97, 131
+backend\app\schemas\movie_schema.py                       175      5    97%   95, 157, 167-169
+backend\app\schemas\recommendation_schema.py               22      0   100%
+backend\app\schemas\validators.py                          51      0   100%
+backend\app\security\__init__.py                            4      0   100%
+backend\app\security\decorators.py                         54      0   100%
+backend\app\security\jwt_utils.py                          24      0   100%
+backend\app\security\passwords.py                          10      0   100%
+backend\app\services\__init__.py                            6      0   100%
+backend\app\services\auth_service.py                       30      0   100%
+backend\app\services\genre_service.py                      19      0   100%
+backend\app\services\me_service.py                        101      1    99%   72
+backend\app\services\movie_service.py                      91      0   100%
+backend\app\services\recommendation_service.py            160     20    88%   49, 53, 62-63, 86-87, 164-178
+-------------------------------------------------------------------------------------
+TOTAL                                                    1801     46    97%
+============================= 85 passed in 18.98s =============================

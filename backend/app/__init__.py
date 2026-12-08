@@ -8,6 +8,7 @@ from app.api import register_blueprints
 from app.config import Config
 from app.errors import register_error_handlers
 from app.extensions import cors, db
+from app.logging_middleware import register_request_logging
 
 
 def create_app(config_object: type[Config] | object = Config) -> Flask:
@@ -17,11 +18,20 @@ def create_app(config_object: type[Config] | object = Config) -> Flask:
     app.url_map.strict_slashes = False
 
     db.init_app(app)
-    cors.init_app(app, resources={r"/api/*": {"origins": app.config.get("CORS_ORIGINS", "*")}})
+    cors.init_app(
+        app,
+        resources={
+            r"/api/*": {
+                "origins": app.config.get("CORS_ORIGINS", "*"),
+                "expose_headers": ["X-Trace-Id", "Location"],
+            }
+        },
+    )
 
     # Import all 8 ORM models so SQLAlchemy metadata is populated consistently.
     from app import models as _models  # noqa: F401
 
+    register_request_logging(app)
     register_error_handlers(app)
     register_blueprints(app)
     return app
