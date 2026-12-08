@@ -1,0 +1,14 @@
+Week 14 Full-Stack Docker Verification
+Reset command: SWAGGER_PORT=8081 docker compose down -v && SWAGGER_PORT=8081 docker compose up -d --build
+
+[1] docker compose ps -> 4/4 containers running (mnp-postgres healthy, mnp-backend healthy, mnp-frontend :3000 up, mnp-swagger-ui :8081 up)
+[2] GET http://localhost:5000/api/v1/health -> 200 database=ok status=ok X-Trace-Id present
+[3] GET http://localhost:5000/media/sintel-sample.mp4 (Range: bytes=0-1023) -> 206 Content-Range=bytes 0-1023/4104 Content-Length=1024
+[4] GET http://localhost:3000/ -> 200 nginx/1.27.5 (React Web & Admin UI)
+[5] GET http://localhost:3000/api/v1/movies?page=1&limit=2 -> 200 via Nginx proxy totalItems=10 
+[6] GET http://localhost:3000/media/sintel-sample.mp4 (Range: bytes=0-1023) -> 206 via Nginx proxy Content-Range=bytes 0-1023/4104 Content-Length=1024
+[7] GET http://localhost:5000/docs -> 200; GET http://localhost:8081/ -> 200
+[8] GET http://localhost:5000/api/v1/auth/me (no JWT) -> 401 application/problem+json traceId=X-Trace-Id
+[9] pytest --cov=app --cov-report=term-missing in Docker -> 85 passed in 24.11s TOTAL coverage 97%
+
+ALL FULL-STACK DOCKER DEMO CHECKS PASSED
