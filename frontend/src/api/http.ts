@@ -75,7 +75,7 @@ export function resolvePosterUrl(posterUrl?: string | null): string | null {
     if (parsed.hostname === 'cdn.mnp.local' && parsed.pathname.startsWith('/posters/')) {
       const file = parsed.pathname.split('/').pop() ?? '';
       const stem = file.replace(/\.[^.]+$/, '');
-      return stem ? `/posters/${stem}.svg` : null;
+      return stem ? `/posters/${stem}.webp` : null;
     }
     return parsed.hostname.endsWith('.local') ? null : posterUrl;
   } catch {

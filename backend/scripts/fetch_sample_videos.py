@@ -8,7 +8,7 @@ VIDEOS_DIR = REPO_ROOT / "static" / "videos"
 
 SAMPLE_SOURCES = {
     "big-buck-bunny-sample.mp4": "https://download.blender.org/peach/trailer/trailer_iphone.m4v",
-    "sintel-sample.mp4": "https://download.blender.org/durian/trailer/sintel_trailer-480p.mp4",
+    "sintel-sample.mp4": "https://archive.org/download/Sintel/sintel-2048-stereo_512kb.mp4",
     "tears-of-steel-sample.mp4": "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov",
 }
 
