@@ -1,0 +1,13 @@
+Week 15 Release v1.0.0 Full-Stack Docker PostgreSQL 15 Verification
+Date: 2026-12-15
+Reset command: SWAGGER_PORT=8081 docker compose down -v && SWAGGER_PORT=8081 docker compose up -d --build
+
+[1] docker compose ps -> 4/4 containers running: mnp-postgres healthy, mnp-backend healthy, mnp-frontend :3000 up, mnp-swagger-ui :8081 up
+[2] Newman on Docker PostgreSQL 15 -> 23/23 requests passed, 40/40 assertions passed, 0 failed, total 1523ms, avg 54ms
+[3] tests/demo/consumer_v1_vs_v2.py http://localhost:5000 -> passed, confirmed RFC 8594 headers on v1, KeyError on un-migrated v1 consumer against v2, and migrated v2 consumer OK
+[4] GET http://localhost:5000/api/v1/movies?page=1&limit=1 -> 200 OK with Deprecation: true, Sunset, Link rel="successor-version", X-Content-Type-Options: nosniff, X-Frame-Options: DENY, Referrer-Policy, X-Permitted-Cross-Domain-Policies, X-Trace-Id
+[5] GET http://localhost:3000/media/sintel-sample.mp4 Range: bytes=0-1023 -> 206 Partial Content via Nginx proxy, Content-Range: bytes 0-1023/4104, Content-Length: 1024
+[6] POST http://localhost:5000/api/v1/auth/login burst across 2 Gunicorn workers -> HTTP 429 RATE_LIMIT_EXCEEDED triggered cleanly after per-worker quota
+[7] pytest --cov=app --cov-report=term-missing in Docker -> 115 passed in 34.53s, TOTAL coverage 99% (2196/2210 statements, 14 missed)
+
+ALL WEEK 15 RELEASE v1.0.0 CHECKS PASSED

@@ -1,10 +1,8 @@
-# Kịch bản Demo Chính và Demo Dự phòng — Tuần 14
+# Kịch bản demo chính và dự phòng Tuần 14
 
-> **Mục tiêu:** Trình diễn hoàn chỉnh hệ thống MNP full-stack chạy lặp lại được trên Docker Compose với PostgreSQL 15 thật, chứng minh 21/21 operations, HTTP Byte-Range `206`, API Design Patterns và có sẵn phương án dự phòng offline.
+Mục tiêu là trình diễn hệ thống MNP full-stack chạy lặp lại được trên Docker Compose với PostgreSQL 15 thật, chứng minh 21 trên 21 operations, HTTP Byte-Range `206`, API Design Patterns và có sẵn phương án dự phòng offline.
 
----
-
-## 1. Chuẩn bị và Khôi phục dữ liệu mẫu trước buổi Demo
+## 1. Chuẩn bị và khôi phục dữ liệu mẫu trước buổi demo
 
 Từ thư mục gốc của repository, thực hiện reset sạch database và khởi động lại toàn bộ dịch vụ để đảm bảo dữ liệu mẫu chuẩn xác:
 
@@ -28,11 +26,9 @@ Tài khoản mẫu được `backend/scripts/seed.py` nạp tự động:
 * Tài khoản người dùng 1: `minh.nguyen@example.com` / `UserDemo123!`
 * Tài khoản người dùng 2: `lan.tran@example.com` / `UserDemo123!`
 
----
+## 2. Kịch bản demo chính trực tiếp trên full-stack
 
-## 2. Kịch bản Demo chính trực tiếp trên Full-Stack
-
-### Phần A: Use case End-to-End trên React Web và Admin UI
+### Phần A: Use case end-to-end trên React Web và Admin UI
 
 1. Mở trình duyệt tại `http://localhost:3000` ở chế độ khách chưa đăng nhập.
 2. Thực hiện lọc thể loại `animation`, tìm kiếm từ khóa `Sintel` và mở trang chi tiết phim `Sintel`.
@@ -48,7 +44,7 @@ curl -i -H "Range: bytes=0-1023" http://localhost:5000/media/sintel-sample.mp4
 7. Đăng nhập tài khoản quản trị `admin@mnp.local` / `AdminDemo123!`, mở `/admin` để tạo mới hoặc chuyển trạng thái một phim sang `hidden`.
 8. Quay lại giao diện hoặc gọi API bằng tài khoản user thường để xác nhận phim bị ẩn trả mã `404`.
 
-### Phần B: Chứng minh API Design Patterns và Xử lý lỗi RFC 7807
+### Phần B: Chứng minh API design patterns và xử lý lỗi RFC 7807
 
 1. Kiểm tra `401 Unauthorized` khi gọi endpoint cá nhân không có JWT token:
 
@@ -72,7 +68,7 @@ curl -i -X PUT "http://localhost:5000/api/v1/me/ratings/30000000-0000-4000-8000-
 docker compose logs --tail=50 backend
 ```
 
-### Phần C: Chạy Automated Tests tại chỗ và thử trực tiếp trên Swagger UI
+### Phần C: Chạy automated tests tại chỗ và thử trực tiếp trên Swagger UI
 
 1. Chạy toàn bộ bộ kiểm thử `pytest`:
 
@@ -90,13 +86,11 @@ npx --yes newman run tests/postman/mnp-week13-qa.postman_collection.json \
 
 3. Mở `http://localhost:5000/docs` để thử nghiệm trực tiếp bất kỳ endpoint nào giảng viên chỉ định.
 
----
-
-## 3. Phương án Demo dự phòng Offline
+## 3. Phương án demo dự phòng offline
 
 Sử dụng phương án này ngay lập tức nếu máy trình chiếu gặp sự cố Docker Daemon hoặc mất kết nối mạng tải image.
 
-### Bước 1: Chạy Backend Flask bằng SQLite cục bộ
+### Bước 1: Chạy backend Flask bằng SQLite cục bộ
 
 ```sh
 cd backend
@@ -112,7 +106,7 @@ python run.py
 
 Flask sẽ mở Swagger UI tại `http://localhost:5000/docs` và phục vụ đầy đủ 21 operations cùng streaming `/media/sintel-sample.mp4` mà không cần PostgreSQL hay Docker.
 
-### Bước 2: Chạy Frontend React cục bộ qua Vite
+### Bước 2: Chạy frontend React cục bộ qua Vite
 
 Mở cửa sổ terminal thứ hai tại thư mục gốc repository:
 

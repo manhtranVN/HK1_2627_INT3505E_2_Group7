@@ -1,8 +1,6 @@
-# MNP — Movie Navigator Promax
+# MNP: Movie Navigator Promax
 
-MNP là nền tảng khám phá, xem phim mẫu và gợi ý phim cá nhân hóa theo nội dung, được xây dựng theo kiến trúc **Flask Modular Monolith 4 lớp** kết nối **PostgreSQL 15**, tích hợp **AI TF-IDF + Cosine Similarity** và giao diện **React Web & Admin UI**, tuân thủ đầy đủ hợp đồng **OpenAPI 3.0.3** với 21 operations cùng endpoint phát video chuẩn **HTTP Byte-Range `206 Partial Content`**. Xem [Project Brief](docs/project-brief.md) để nắm phạm vi MVP và bài toán cốt lõi.
-
----
+MNP là nền tảng khám phá, xem phim mẫu và gợi ý phim cá nhân hóa theo nội dung, xây dựng theo kiến trúc Flask Modular Monolith 4 lớp kết nối PostgreSQL 15, tích hợp AI TF-IDF với Cosine Similarity và giao diện React Web cùng Admin UI. Hệ thống tuân thủ hợp đồng OpenAPI 3.0.3 với 21 operations và endpoint phát video chuẩn HTTP Byte-Range `206 Partial Content`. Xem [Project Brief](docs/project-brief.md) để nắm phạm vi MVP và bài toán cốt lõi.
 
 ## Cấu trúc repository
 
@@ -12,15 +10,13 @@ MNP là nền tảng khám phá, xem phim mẫu và gợi ý phim cá nhân hóa
 | [`frontend/`](frontend/)                   | Ứng dụng React + Vite + TypeScript cho người dùng và trang quản trị Admin UI cùng Nginx proxy.              |
 | [`docker-compose.yml`](docker-compose.yml) | Cấu hình khởi chạy full-stack gồm PostgreSQL 15, Flask backend, Frontend và Swagger UI.                        |
 | [`.env.example`](.env.example)             | Mẫu biến môi trường dùng cho Docker Compose và chạy cục bộ.                                                |
-| [`openapi/`](openapi/)                     | Hợp đồng API OpenAPI 3.0.3 chuẩn cho toàn bộ 21 operations và schema lỗi RFC 7807.                           |
+| [`openapi/`](openapi/)                     | Hợp đồng API OpenAPI 3.0.3 cho 21 operations v1, bản xem trước `openapi-v2-preview.yaml` và schema lỗi RFC 7807. |
 | [`static/videos/`](static/videos/)         | Các tệp video mẫu `.mp4` phục vụ kiểm thử HTTP `206` và tài liệu ghi công Blender CC BY 3.0.          |
-| [`tests/`](tests/)                         | Bộ kiểm thử tự động `pytest` và Postman / Newman collection 23 requests.                                    |
-| [`docs/`](docs/)                           | Kiến trúc hệ thống, mô hình dữ liệu, phân tích API design patterns, kịch bản demo và bằng chứng test. |
+| [`tests/`](tests/)                         | Bộ kiểm thử tự động `pytest`, Postman / Newman 23 requests, load test `tests/perf/` và demo `tests/demo/`. |
+| [`docs/`](docs/)                           | Kiến trúc, mô hình dữ liệu, phân tích patterns, bảo mật, hiệu năng, vòng đời API, DX, kịch bản demo và báo cáo. |
 | [`mock/`](mock/)                           | Cấu hình Prism Mock Server độc lập từ Tuần 12.                                                                |
 
----
-
-## Cài đặt và Khởi chạy Full-Stack bằng Docker
+## Cài đặt và khởi chạy full-stack bằng Docker
 
 ### 1. Clone mã nguồn và cấu hình môi trường
 
@@ -46,11 +42,10 @@ Khi khởi động, container `mnp-backend` tự động đợi PostgreSQL sẵn
 * Frontend React Web & Admin UI: `http://localhost:3000`
 * Swagger UI tích hợp trong Flask backend: `http://localhost:5000/docs`
 * Swagger UI container độc lập: `http://localhost:8080`
-* REST API Base URL: `http://localhost:5000/api/v1`
+* REST API v1 Base URL: `http://localhost:5000/api/v1`
+* REST API v2 Preview URL: `http://localhost:5000/api/v2`
 
----
-
-## Tài khoản và Dữ liệu mẫu sau khi Seed
+## Tài khoản và dữ liệu mẫu sau khi seed
 
 Script `backend/scripts/seed.py` nạp sẵn 3 tài khoản, 8 thể loại và 12 bộ phim:
 
@@ -62,18 +57,16 @@ Script `backend/scripts/seed.py` nạp sẵn 3 tài khoản, 8 thể loại và 
 
 Trong 12 phim mẫu có 3 phim công khai gắn tệp video mẫu `.mp4` phục vụ phát trực tuyến HTTP `206` gồm `Sintel`, `Big Buck Bunny`, `Tears of Steel`, 7 phim công khai chỉ có metadata và 2 phim ở trạng thái `hidden` để kiểm chứng cơ chế trả `404` với người dùng thường.
 
----
+## Vận hành database, reset sạch và kiểm thử
 
-## Vận hành Database, Reset sạch và Kiểm thử
-
-### Chạy Alembic migration và Seed thủ công trong container
+### Chạy Alembic migration và seed thủ công trong container
 
 ```sh
 docker compose exec backend alembic upgrade head
 docker compose exec backend python /app/backend/scripts/seed.py
 ```
 
-### Quy trình Reset sạch và Khôi phục dữ liệu mẫu
+### Quy trình reset sạch và khôi phục dữ liệu mẫu
 
 Dùng khi cần xóa toàn bộ dữ liệu thay đổi trong quá trình kiểm thử và đưa hệ thống về trạng thái sạch ban đầu:
 
@@ -96,7 +89,7 @@ Kiểm tra phát video mẫu chuẩn HTTP Byte-Range `206 Partial Content`:
 curl -i -H "Range: bytes=0-1023" http://localhost:5000/media/sintel-sample.mp4
 ```
 
-### Chạy Automated Tests
+### Chạy automated tests
 
 Chạy toàn bộ bộ kiểm thử `pytest` kèm báo cáo coverage:
 
@@ -112,14 +105,12 @@ npx --yes newman run tests/postman/mnp-week13-qa.postman_collection.json \
   --reporters cli
 ```
 
----
+## Phương án chạy dự phòng offline
 
-## Phương án chạy dự phòng Offline
-
-Khi không dùng Docker, chạy trực tiếp Flask backend bằng SQLite cục bộ và Frontend qua Vite (xem chi tiết tại [`docs/demo/demo-script-w14.md`](docs/demo/demo-script-w14.md)):
+Khi không dùng Docker, chạy trực tiếp Flask backend bằng SQLite cục bộ và Frontend qua Vite. Xem chi tiết tại [`docs/demo/demo-script-w14.md`](docs/demo/demo-script-w14.md).
 
 ```sh
-# Terminal 1: Backend Flask + SQLite
+# Terminal 1: Backend Flask với SQLite
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate
@@ -131,17 +122,24 @@ python run.py
 ```
 
 ```sh
-# Terminal 2: Frontend React (Vite)
+# Terminal 2: Frontend React Vite
 cd frontend
 npm install
 npm run dev
 ```
 
----
-
 ## Tài liệu tham khảo nội bộ
 
-* Kịch bản Demo chính và dự phòng Tuần 14: [`docs/demo/demo-script-w14.md`](docs/demo/demo-script-w14.md)
+* Kịch bản demo bảo vệ Giai đoạn 2 Tuần 15: [`docs/demo/demo-script-w15.md`](docs/demo/demo-script-w15.md)
+* Kịch bản demo chính và dự phòng Tuần 14: [`docs/demo/demo-script-w14.md`](docs/demo/demo-script-w14.md)
+* Lịch sử thay đổi dự án: [`CHANGELOG.md`](CHANGELOG.md)
+* Báo cáo cuối kỳ và tiến độ Tuần 15: [`docs/progress-week15.md`](docs/progress-week15.md)
+* Đánh giá bảo mật 4 lớp Tuần 15: [`docs/security/w15-security-review.md`](docs/security/w15-security-review.md)
+* Bằng chứng hiệu năng và tối ưu TF-IDF Cache: [`docs/evidence/w15-performance-evidence.md`](docs/evidence/w15-performance-evidence.md)
+* Báo cáo kiểm thử tổng hợp Tuần 15: [`docs/evidence/w15-test-report.md`](docs/evidence/w15-test-report.md)
+* Kế hoạch quản lý vòng đời API và migration v1 sang v2: [`docs/lifecycle/api-lifecycle-and-migration.md`](docs/lifecycle/api-lifecycle-and-migration.md)
+* Hướng dẫn Developer Experience và Quickstart: [`docs/api/developer-experience-guide.md`](docs/api/developer-experience-guide.md)
+* Đặc tả OpenAPI v2 Preview: [`openapi/openapi-v2-preview.yaml`](openapi/openapi-v2-preview.yaml)
 * Phân tích API Design Patterns và Trade-offs: [`docs/design/api-patterns-and-tradeoffs.md`](docs/design/api-patterns-and-tradeoffs.md)
 * Kiến trúc hệ thống và phân tầng nội bộ: [`docs/design/architecture.md`](docs/design/architecture.md)
 * Thiết kế dữ liệu và tách Resource Model khỏi DB Schema: [`docs/design/resource-vs-db.md`](docs/design/resource-vs-db.md)
