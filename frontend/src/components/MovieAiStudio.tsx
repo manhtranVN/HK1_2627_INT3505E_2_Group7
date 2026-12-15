@@ -3,7 +3,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Check, Copy, Film, RefreshCw, Sparkles, Users } from 'lucide-react';
-import { ApiProblemError } from '../api/http';
+import { ApiProblemError, resolveMediaUrl } from '../api/http';
 import { mnpApi } from '../api/mnpApi';
 import type { EndingTone, MovieAiEnding, MovieAiStory, ProblemDetails } from '../api/types';
 import { ProblemBanner } from './ProblemBanner';
@@ -236,6 +236,40 @@ export function MovieAiStudio({ movieId, hasVideo }: MovieAiStudioProps) {
                   {ending.toneLabel} · Biến thể #{ending.variation} · {ending.provider}
                 </div>
                 <h3 className="mnp-display mnp-h3">{ending.alternateTitle}</h3>
+                {(ending.videoUrl || ending.storyboardUrl) && (
+                  <div className="mnp-ai-media-frame">
+                    {ending.videoUrl ? (
+                      <>
+                        <video
+                          key={`${ending.videoUrl}-${ending.variation}`}
+                          className="mnp-ai-video"
+                          controls
+                          playsInline
+                          preload="metadata"
+                          poster={ending.storyboardUrl ?? undefined}
+                          src={resolveMediaUrl(ending.videoUrl)}
+                        />
+                        <div className="mnp-label mnp-ai-media-caption">
+                          {ending.videoSource === 'flow-demo-clip'
+                            ? `Clip cái kết demo (Google Flow / Veo preview) · ${ending.toneLabel}`
+                            : `Clip minh họa hồi kết · ${ending.toneLabel}`}
+                        </div>
+                      </>
+                    ) : ending.storyboardUrl ? (
+                      <>
+                        <img
+                          className="mnp-ai-hero-img"
+                          src={ending.storyboardUrl}
+                          alt={ending.alternateTitle}
+                          loading="lazy"
+                        />
+                        <div className="mnp-label mnp-ai-media-caption">
+                          Khung hình storyboard cảnh kết · {ending.toneLabel}
+                        </div>
+                      </>
+                    ) : null}
+                  </div>
+                )}
                 <p className="mnp-deck-sub">{ending.endingText}</p>
                 <p className="mnp-ai-quote">Cảnh kết: {ending.epilogueBeat}</p>
 
@@ -247,10 +281,29 @@ export function MovieAiStudio({ movieId, hasVideo }: MovieAiStudioProps) {
                     </div>
                     {ending.scenes.map((scene) => (
                       <div key={scene.sceneNumber} className="mnp-ai-scene-card">
-                        <div className="mnp-film-title">{scene.heading}</div>
-                        <p className="mnp-label mnp-num">Góc máy: {scene.camera}</p>
-                        <p className="mnp-label">{scene.action}</p>
-                        <p className="mnp-ai-quote">{scene.dialogue}</p>
+                        {scene.imageUrl ? (
+                          <div className="mnp-ai-scene-grid">
+                            <img
+                              className="mnp-ai-scene-thumb"
+                              src={scene.imageUrl}
+                              alt={scene.heading}
+                              loading="lazy"
+                            />
+                            <div className="mnp-ai-scene-body">
+                              <div className="mnp-film-title">{scene.heading}</div>
+                              <p className="mnp-label mnp-num">Góc máy: {scene.camera}</p>
+                              <p className="mnp-label">{scene.action}</p>
+                              <p className="mnp-ai-quote">{scene.dialogue}</p>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="mnp-film-title">{scene.heading}</div>
+                            <p className="mnp-label mnp-num">Góc máy: {scene.camera}</p>
+                            <p className="mnp-label">{scene.action}</p>
+                            <p className="mnp-ai-quote">{scene.dialogue}</p>
+                          </>
+                        )}
                       </div>
                     ))}
                   </div>

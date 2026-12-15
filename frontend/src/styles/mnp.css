@@ -905,6 +905,55 @@
     gap: 2px;
   }
 
+  .mnp-ai-media-frame {
+    border: var(--rule-hair) solid var(--color-rule);
+    background-color: var(--color-paper);
+    overflow: hidden;
+    margin-block: var(--space-2xs);
+  }
+
+  .mnp-ai-video,
+  .mnp-ai-hero-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background-color: #0b0d10;
+  }
+
+  .mnp-ai-media-caption {
+    padding: var(--space-2xs) var(--space-xs);
+    border-top: var(--rule-hair) solid var(--color-rule-2);
+  }
+
+  .mnp-ai-scene-grid {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: var(--space-sm);
+    align-items: start;
+  }
+
+  .mnp-ai-scene-thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: var(--rule-hair) solid var(--color-rule);
+    background-color: #0b0d10;
+  }
+
+  .mnp-ai-scene-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  @media (max-width: 38rem) {
+    .mnp-ai-scene-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .mnp-ai-flow-box {
     border: var(--rule-hair) solid var(--color-rule);
     background-color: var(--color-paper);

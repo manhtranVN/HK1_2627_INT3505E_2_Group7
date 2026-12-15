@@ -200,6 +200,7 @@ export interface MovieAiEndingScene {
   camera: string;
   action: string;
   dialogue: string;
+  imageUrl?: string | null;
 }
 
 export interface MovieAiEnding {
@@ -212,6 +213,9 @@ export interface MovieAiEnding {
   alternateTitle: string;
   endingText: string;
   epilogueBeat: string;
+  storyboardUrl?: string | null;
+  videoUrl?: string | null;
+  videoSource?: string | null;
   scenes: MovieAiEndingScene[];
   flowPrompt: string;
   provider: string;

@@ -8,6 +8,10 @@ import urllib.error
 import urllib.request
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlparse
+
+from flask import current_app
 
 from app.errors.exceptions import not_found, validation_error
 from app.models.movie import Movie
@@ -69,6 +73,65 @@ def _get_visible_movie(movie_id: uuid.UUID, caller_role: str | None) -> Movie:
     if movie is None or (not movie.is_published and caller_role != "admin"):
         raise not_found(f"Không tìm thấy phim với ID '{movie_id}'.")
     return movie
+
+
+def _resolve_poster_fallback(poster_url: str | None) -> str | None:
+    if not poster_url:
+        return None
+    try:
+        parsed = urlparse(poster_url)
+        if parsed.hostname == "cdn.mnp.local" and parsed.path.startswith("/posters/"):
+            stem = Path(parsed.path).stem
+            return f"/posters/{stem}.webp" if stem else None
+        if parsed.hostname and parsed.hostname.endswith(".local"):
+            return None
+        return poster_url
+    except ValueError:
+        return None
+
+
+def _resolve_ending_media(movie: Movie, tone: str) -> dict:
+    if movie.slug == "sintel-2010":
+        storyboard_url: str | None = f"/storyboards/sintel-2010-{tone}.webp"
+        scene_images: list[str | None] = [
+            "/storyboards/sintel-2010-s1.webp",
+            "/storyboards/sintel-2010-s2.webp",
+            storyboard_url,
+        ]
+    elif movie.slug in ("big-buck-bunny-2008", "tears-of-steel-2012"):
+        scene_images = [
+            f"/storyboards/{movie.slug}-s1.webp",
+            f"/storyboards/{movie.slug}-s2.webp",
+            f"/storyboards/{movie.slug}-s3.webp",
+        ]
+        storyboard_url = scene_images[2]
+    else:
+        fallback_poster = _resolve_poster_fallback(movie.poster_url)
+        storyboard_url = fallback_poster
+        scene_images = [fallback_poster, fallback_poster, fallback_poster]
+
+    media_dir = Path(current_app.config["MEDIA_DIR"]).resolve()
+    endings_dir = media_dir / "endings"
+    base = current_app.config.get("MEDIA_BASE_URL", "http://localhost:5000/media").rstrip("/")
+
+    tone_clip = endings_dir / f"{movie.slug}-{tone}.mp4"
+    default_clip = endings_dir / f"{movie.slug}-ending.mp4"
+    if tone_clip.is_file():
+        video_url: str | None = f"{base}/endings/{movie.slug}-{tone}.mp4"
+        video_source: str | None = "flow-demo-clip"
+    elif default_clip.is_file():
+        video_url = f"{base}/endings/{movie.slug}-ending.mp4"
+        video_source = "film-ending-preview"
+    else:
+        video_url = None
+        video_source = None
+
+    return {
+        "storyboardUrl": storyboard_url,
+        "sceneImages": scene_images,
+        "videoUrl": video_url,
+        "videoSource": video_source,
+    }
 
 
 def _call_gemini_json(prompt: str) -> dict | None:
@@ -360,6 +423,13 @@ class AiStoryService:
             }
             provider = "gemini-2.5-flash"
 
+        media = _resolve_ending_media(movie, normalized_tone)
+        scene_images = media["sceneImages"]
+        scenes_with_media = []
+        for idx, scene in enumerate(result["scenes"]):
+            img = scene_images[idx] if idx < len(scene_images) else media["storyboardUrl"]
+            scenes_with_media.append({**scene, "imageUrl": img})
+
         return {
             "movieId": str(movie.id),
             "movieTitle": movie.title,
@@ -370,7 +440,10 @@ class AiStoryService:
             "alternateTitle": result["alternateTitle"],
             "endingText": result["endingText"],
             "epilogueBeat": result["epilogueBeat"],
-            "scenes": result["scenes"],
+            "storyboardUrl": media["storyboardUrl"],
+            "videoUrl": media["videoUrl"],
+            "videoSource": media["videoSource"],
+            "scenes": scenes_with_media,
             "flowPrompt": result["flowPrompt"],
             "provider": provider,
             "generatedAt": to_iso_utc(datetime.now(timezone.utc)),

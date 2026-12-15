@@ -39,6 +39,31 @@ def test_ai_ending_generates_with_tone_and_custom_prompt(client, seeded_catalog)
         assert scene["sceneNumber"] == idx
         assert scene["heading"] and scene["camera"] and scene["action"] and scene["dialogue"]
     assert isinstance(body["flowPrompt"], str) and "Sintel" in body["flowPrompt"]
+    assert body["storyboardUrl"] == "/storyboards/sintel-2010-happy.webp"
+    assert body["videoUrl"].endswith("/media/endings/sintel-2010-happy.mp4")
+    assert body["videoSource"] == "flow-demo-clip"
+    assert [scene["imageUrl"] for scene in body["scenes"]] == [
+        "/storyboards/sintel-2010-s1.webp",
+        "/storyboards/sintel-2010-s2.webp",
+        "/storyboards/sintel-2010-happy.webp",
+    ]
+
+    res_twist = client.post(
+        f"/api/v1/movies/{sintel_id}/ai-ending",
+        json={"tone": "twist"},
+    )
+    assert res_twist.status_code == 200
+    body_twist = res_twist.get_json()
+    assert body_twist["storyboardUrl"] == "/storyboards/sintel-2010-twist.webp"
+    assert body_twist["videoUrl"].endswith("/media/endings/sintel-2010-twist.mp4")
+
+    range_resp = client.get(
+        "/media/endings/sintel-2010-happy.mp4",
+        headers={"Range": "bytes=0-1023"},
+    )
+    assert range_resp.status_code == 206
+    assert range_resp.mimetype.startswith("video/mp4")
+    assert len(range_resp.data) == 1024
 
     res_var2 = client.post(
         f"/api/v1/movies/{sintel_id}/ai-ending",
