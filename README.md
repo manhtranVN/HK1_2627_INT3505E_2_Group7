@@ -107,7 +107,7 @@ npx --yes newman run tests/postman/mnp-week13-qa.postman_collection.json \
 
 ## Phương án chạy dự phòng offline
 
-Khi không dùng Docker, chạy trực tiếp Flask backend bằng SQLite cục bộ và Frontend qua Vite. Xem chi tiết tại [`docs/demo/demo-script-w14.md`](docs/demo/demo-script-w14.md).
+Khi không dùng Docker, chạy trực tiếp Flask backend bằng SQLite cục bộ và Frontend qua Vite. Xem chi tiết tại [`docs/demo/demo-script-w15.md`](docs/demo/demo-script-w15.md).
 
 ```sh
 # Terminal 1: Backend Flask với SQLite
@@ -131,7 +131,6 @@ npm run dev
 ## Tài liệu tham khảo nội bộ
 
 * Kịch bản demo bảo vệ Giai đoạn 2 Tuần 15: [`docs/demo/demo-script-w15.md`](docs/demo/demo-script-w15.md)
-* Kịch bản demo chính và dự phòng Tuần 14: [`docs/demo/demo-script-w14.md`](docs/demo/demo-script-w14.md)
 * Lịch sử thay đổi dự án: [`CHANGELOG.md`](CHANGELOG.md)
 * Báo cáo cuối kỳ và tiến độ Tuần 15: [`docs/progress-week15.md`](docs/progress-week15.md)
 * Đánh giá bảo mật 4 lớp Tuần 15: [`docs/security/w15-security-review.md`](docs/security/w15-security-review.md)
