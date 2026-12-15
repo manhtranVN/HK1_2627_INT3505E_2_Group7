@@ -834,6 +834,60 @@
     }
   }
 
+  .mnp-ai-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--gap-columns);
+    align-items: start;
+  }
+
+  @media (max-width: 60rem) {
+    .mnp-ai-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .mnp-ai-plot-row {
+    grid-template-columns: minmax(9rem, auto) minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+
+  .mnp-ai-subhead {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .mnp-ai-char-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xs);
+  }
+
+  .mnp-ai-char-card {
+    border-left: 2px solid var(--color-accent);
+    padding-left: var(--space-sm);
+  }
+
+  .mnp-ai-result {
+    border-top: var(--rule-hair) solid var(--color-rule-2);
+    padding-top: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .mnp-ai-quote {
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+  }
+
+  .mnp-ai-note {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;

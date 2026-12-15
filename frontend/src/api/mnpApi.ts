@@ -2,12 +2,15 @@ import { apiRequest, apiRequestWithStatus, resolveMediaUrl } from './http';
 import type {
   AuthTokenResponse,
   ContinueWatchingItem,
+  EndingTone,
   FavoriteItem,
   Genre,
   GenreListResponse,
   GenrePreferences,
   HealthStatus,
   MediaRangeProbe,
+  MovieAiEnding,
+  MovieAiStory,
   MovieCreateInput,
   MovieDetail,
   MovieListParams,
@@ -147,11 +150,27 @@ export const mnpApi = {
     });
   },
 
-  // 21. Personalized AI Recommendations
+  // 21. Personalized AI Recommendations & AI Story Studio
   getRecommendations(limit = 10, signal?: AbortSignal): Promise<RecommendationResponse> {
     return apiRequest<RecommendationResponse>('/me/recommendations', {
       query: { limit },
       signal,
+    });
+  },
+
+  getMovieAiStory(movieId: string, signal?: AbortSignal): Promise<MovieAiStory> {
+    return apiRequest<MovieAiStory>(`/movies/${encodeURIComponent(movieId)}/ai-story`, {
+      signal,
+    });
+  },
+
+  generateMovieAiEnding(
+    movieId: string,
+    payload: { tone: EndingTone; customPrompt?: string },
+  ): Promise<MovieAiEnding> {
+    return apiRequest<MovieAiEnding>(`/movies/${encodeURIComponent(movieId)}/ai-ending`, {
+      method: 'POST',
+      body: payload,
     });
   },
 

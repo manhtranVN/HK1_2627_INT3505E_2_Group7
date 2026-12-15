@@ -66,16 +66,25 @@ export function resolveMediaUrl(streamUrl?: string | null): string {
   }
 }
 
-export function isReachablePosterUrl(posterUrl?: string | null): boolean {
+export function resolvePosterUrl(posterUrl?: string | null): string | null {
   if (!posterUrl) {
-    return false;
+    return null;
   }
   try {
     const parsed = new URL(posterUrl, window.location.origin);
-    return !parsed.hostname.endsWith('.local');
+    if (parsed.hostname === 'cdn.mnp.local' && parsed.pathname.startsWith('/posters/')) {
+      const file = parsed.pathname.split('/').pop() ?? '';
+      const stem = file.replace(/\.[^.]+$/, '');
+      return stem ? `/posters/${stem}.svg` : null;
+    }
+    return parsed.hostname.endsWith('.local') ? null : posterUrl;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export function isReachablePosterUrl(posterUrl?: string | null): boolean {
+  return Boolean(resolvePosterUrl(posterUrl));
 }
 
 export interface RequestOptions {

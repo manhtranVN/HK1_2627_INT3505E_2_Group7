@@ -5,7 +5,8 @@ import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { ArrowLeft, Bookmark, BookmarkCheck, Radio } from 'lucide-react';
-import { ApiProblemError, isReachablePosterUrl, resolveMediaUrl } from '../api/http';
+import { ApiProblemError, resolveMediaUrl, resolvePosterUrl } from '../api/http';
+import { MovieAiStudio } from '../components/MovieAiStudio';
 import { mnpApi } from '../api/mnpApi';
 import type {
   MediaRangeProbe,
@@ -253,7 +254,7 @@ export function MovieDetailPage() {
                 controls
                 playsInline
                 preload="metadata"
-                poster={isReachablePosterUrl(movie.posterUrl) ? movie.posterUrl : '/poster-midnight.svg'}
+                poster={resolvePosterUrl(movie.posterUrl) ?? '/poster-midnight.svg'}
                 src={streamSrc}
               />
             ) : (
@@ -390,6 +391,8 @@ export function MovieDetailPage() {
             </div>
           </div>
         </div>
+
+        <MovieAiStudio movieId={movie.id} hasVideo={Boolean(streamSrc)} />
 
         <section className="mnp-section">
           <div className="mnp-section-head">

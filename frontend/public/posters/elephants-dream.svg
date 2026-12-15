@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#13110d"/>
+      <stop offset="65%" stop-color="#242016"/>
+      <stop offset="100%" stop-color="#08090c"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="50%" cy="38%" r="42%">
+      <stop offset="0%" stop-color="#d9a441" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#d9a441" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <rect width="600" height="900" fill="url(#spot)"/>
+  <rect x="24" y="24" width="552" height="852" fill="none" stroke="#d9a441" stroke-opacity="0.26" stroke-width="1.5"/>
+  <text x="48" y="68" fill="#d9a441" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="3">MNP ARCHIVE #04</text>
+  <text x="552" y="68" text-anchor="end" fill="#e2e8f0" fill-opacity="0.72" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">2006</text>
+  <line x1="48" y1="88" x2="552" y2="88" stroke="#ffffff" stroke-opacity="0.1"/>
+  <g fill="none" stroke="#d9a441" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M190,340 A110,110 0 1,1 410,340 M240,340 A60,60 0 1,1 360,340 M210,430 L390,430"/>
+  </g>
+  <circle cx="300" cy="335" r="168" fill="none" stroke="#d9a441" stroke-opacity="0.14" stroke-dasharray="6 10" stroke-width="1.5"/>
+  <line x1="48" y1="635" x2="552" y2="635" stroke="#d9a441" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="48" y="672" fill="#d9a441" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="2.5">ANIMATION / SCI-FI</text>
+  <text x="48" y="735" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-weight="700" font-size="40">Elephants Dream</text>
+  <text x="48" y="782" fill="#cbd5e1" fill-opacity="0.78" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17">Directed by Bassam Kurdali</text>
+  <text x="48" y="842" fill="#94a3b8" fill-opacity="0.6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="2">MOVIE NAVIGATOR PROMAX</text>
+</svg>

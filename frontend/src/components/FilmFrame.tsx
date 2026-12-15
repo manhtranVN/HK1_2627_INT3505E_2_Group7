@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Film } from 'lucide-react';
-import { isReachablePosterUrl } from '../api/http';
+import { resolvePosterUrl } from '../api/http';
 
 export function FilmFrame({
   title,
@@ -23,14 +23,15 @@ export function FilmFrame({
     setImgFailed(false);
   }, [posterUrl]);
 
-  const showImg = isReachablePosterUrl(posterUrl) && !imgFailed;
+  const resolvedPoster = resolvePosterUrl(posterUrl);
+  const showImg = Boolean(resolvedPoster) && !imgFailed;
 
   return (
     <div className={variant === 'poster' ? 'mnp-frame mnp-frame--poster' : 'mnp-frame'}>
-      {showImg && (
+      {resolvedPoster && showImg && (
         <img
           className="mnp-frame-img"
-          src={posterUrl}
+          src={resolvedPoster}
           alt={title}
           fetchPriority={priority ? 'high' : 'auto'}
           onError={() => setImgFailed(true)}

@@ -170,3 +170,39 @@ export interface MovieCreateInput {
 }
 
 export type MovieUpdateInput = Partial<MovieCreateInput>;
+
+export type EndingTone = 'happy' | 'twist' | 'tragic' | 'open';
+
+export interface MovieAiPlotAct {
+  act: string;
+  detail: string;
+}
+
+export interface MovieAiCharacter {
+  name: string;
+  role: string;
+  arc: string;
+}
+
+export interface MovieAiStory {
+  movieId: string;
+  movieTitle: string;
+  summary: string;
+  plot: MovieAiPlotAct[];
+  characters: MovieAiCharacter[];
+  provider: string;
+  generatedAt: string;
+}
+
+export interface MovieAiEnding {
+  movieId: string;
+  movieTitle: string;
+  tone: EndingTone;
+  toneLabel: string;
+  customPrompt: string | null;
+  alternateTitle: string;
+  endingText: string;
+  epilogueBeat: string;
+  provider: string;
+  generatedAt: string;
+}
