@@ -1,128 +1,180 @@
-# Kịch bản demo bảo vệ Tuần 15
+# Kịch bản demo bảo vệ Tuần 15 (Final Defense)
 
-Buổi bảo vệ diễn ra trong 10 phút cho dự án MNP (Movie Navigator Promax) trên bản phát hành `v1.0.0`. Nội dung tập trung vào bằng chứng kiểm thử tự động, đo hiệu năng trước và sau tối ưu, kiểm chứng bảo mật live và thay đổi hợp đồng API từ v1 sang v2, không trình diễn lại luồng UI cơ bản của Tuần 14.
+Buổi bảo vệ kéo dài 10 phút trên nhánh `main` (mốc phát hành `v1.0.0`, tích hợp Docker PostgreSQL 15, media thật và AI Ending Studio). Trọng tâm buổi demo là chứng minh chất lượng API qua kiểm thử tự động, hiệu năng trước và sau tối ưu, bảo mật trực tiếp và chuyển đổi vòng đời API từ v1 sang v2.
 
-## Chuẩn bị môi trường trước giờ bảo vệ
+## Chuẩn bị trước giờ bảo vệ (2 phút)
 
-Từ thư mục gốc trên nhánh `main` tại tag `v1.0.0`, khởi động sạch toàn bộ 4 container trên Docker PostgreSQL 15:
+Mở PowerShell tại thư mục gốc của repo và khởi động sạch 4 container trên Docker Desktop:
 
-```sh
-cp -n .env.example .env 2>/dev/null || true
+```powershell
+if (!(Test-Path ".env")) { Copy-Item ".env.example" ".env" }
 docker compose down -v
 docker compose up -d --build
 docker compose ps
 ```
 
-Các dịch vụ và tài khoản mẫu sẵn có sau khi `seed.py` chạy xong:
+Mở sẵn 3 cửa sổ trước khi bắt đầu trình bày:
 
-- Frontend React Web và Admin UI tại `http://localhost:3000`
-- Backend API phục vụ `/api/v1`, `/api/v2` và `/media/*` tại `http://localhost:5000`
-- Swagger UI tích hợp Flask tại `http://localhost:5000/docs`
-- Tài khoản mẫu: `admin@mnp.local` / `AdminDemo123!`, `minh.nguyen@example.com` / `UserDemo123!`, `lan.tran@example.com` / `UserDemo123!`
+1. Trình duyệt tab 1: `http://localhost:3000` (Frontend React + Admin UI).
+2. Trình duyệt tab 2: `http://localhost:5000/docs` (Swagger UI phục vụ hợp đồng `openapi/openapi.yaml`).
+3. Cửa sổ PowerShell tại thư mục gốc repo để chạy lệnh kiểm thử và curl trực tiếp.
 
-## Phần 1: Luồng nghiệp vụ ngắn
+Tài khoản mẫu có sẵn sau khi `seed.py` khởi tạo:
 
-Phần này chạy khoảng 1,5 phút để chứng minh toàn bộ stack đang hoạt động với PostgreSQL 15.
+- Quản trị viên: `admin@mnp.local` / `AdminDemo123!`
+- Người dùng chuẩn (có sẵn lịch sử yêu thích và tiến độ xem): `minh.nguyen@example.com` / `UserDemo123!`
+- Người dùng phụ (kiểm thử cách ly dữ liệu cá nhân): `lan.tran@example.com` / `UserDemo123!`
 
-1. Mở `http://localhost:3000`, lọc và mở chi tiết phim `Sintel`.
-2. Xác nhận stream video hoạt động với `206 Partial Content`:
+---
 
-```sh
-curl -i -H "Range: bytes=0-1023" http://localhost:5000/media/sintel-sample.mp4
+## Chặng 1 (00:00 - 01:30): Luồng nghiệp vụ, media HTTP 206 và AI Ending Studio
+
+Mục tiêu: chứng minh toàn bộ stack Web, Flask, PostgreSQL 15 và Media đang phục vụ dữ liệu thật.
+
+1. Trên `http://localhost:3000`, cho giảng viên xem danh sách phim với 12 poster `.webp` thật từ Blender Studio, bấm vào phim **Sintel** và phát thử trích đoạn trên trình phát (bản đầy đủ `14:48`, `34 MB`).
+2. Kiểm tra phản hồi stream byte-range từ backend:
+
+```powershell
+curl.exe -i -r 0-1023 http://localhost:5000/media/sintel-sample.mp4
 ```
 
-3. Đăng nhập nhanh bằng `minh.nguyen@example.com` và mở `/recommendations` để xem danh sách gợi ý TF-IDF trả về kèm `strategy`, `score` và `reason`.
+   Kết quả cần chỉ ra: mã HTTP `206 Partial Content`, `Content-Range: bytes 0-1023/...` và `Accept-Ranges: bytes`.
+3. Kéo xuống mục **AI tạo cái kết thay thế** trên trang chi tiết `Sintel`:
+   - Chọn sắc thái **Có hậu**, bấm **AI tạo cái kết** để trình chiếu đoạn văn kết, 3 cảnh storyboard kèm ảnh minh họa 16:9, clip MP4 cái kết `/media/endings/sintel-2010-happy.mp4` và hộp **Prompt dựng video (Google Flow / Veo)**.
+   - Chuyển sang sắc thái **Lật kèo** và bấm tạo lại để thấy clip + khung hình storyboard đổi theo đúng sắc thái mới và lưu lịch sử trong phiên xem.
+4. Đăng nhập `minh.nguyen@example.com` / `UserDemo123!`, mở mục **Gợi ý cho bạn** (`/recommendations`) để chỉ ra danh sách gợi ý TF-IDF trả về `strategy: "content_based"`, điểm tương đồng `score` và giải thích `reason`.
 
-## Phần 2: Chạy automated tests tại chỗ
+---
 
-Phần này chạy khoảng 2 phút, kiểm chứng toàn bộ 115 ca kiểm thử `pytest` gồm chức năng, tích hợp, bảo mật, TF-IDF cache và vòng đời v2.
+## Chặng 2 (01:30 - 03:30): Kiểm thử tự động tại chỗ
 
-1. Chạy toàn bộ `pytest` kèm đo coverage trong Docker:
+Mục tiêu: xác nhận độ phủ của bộ kiểm thử tự động và phần phạm vi chưa kiểm thử.
 
-```sh
-docker compose run --rm --no-deps -v "$PWD/tests:/app/tests:ro" backend \
+1. Chạy toàn bộ test suite `pytest` kèm đo statement coverage trong container backend:
+
+```powershell
+docker compose run --rm --no-deps -v "${PWD}/tests:/app/tests:ro" backend `
   python -m pytest -v --cov=app --cov-report=term-missing /app/tests/pytest
 ```
 
-2. Chạy riêng bộ kiểm thử bảo mật Tuần 15 gồm 11 kịch bản:
+   Hoặc chạy nhanh bộ kiểm thử bảo mật và AI vừa bổ sung:
 
-```sh
-docker compose run --rm --no-deps -v "$PWD/tests:/app/tests:ro" backend \
-  python -m pytest -v /app/tests/pytest/test_security_w15.py
+```powershell
+docker compose run --rm --no-deps -v "${PWD}/tests:/app/tests:ro" backend `
+  python -m pytest -v /app/tests/pytest/test_security_w15.py /app/tests/pytest/test_ai_story_and_ending.py
 ```
 
-3. Chạy Postman và Newman 23 requests với 40 assertions trực tiếp vào Docker PostgreSQL 15:
+2. Chạy bộ kiểm thử API E2E bằng Newman trực tiếp vào PostgreSQL 15:
 
-```sh
-npx --yes newman run tests/postman/mnp-week13-qa.postman_collection.json \
-  -e tests/postman/mnp-local.postman_environment.json \
+```powershell
+npx --yes newman run tests/postman/mnp-week13-qa.postman_collection.json `
+  -e tests/postman/mnp-local.postman_environment.json `
   --reporters cli
 ```
 
-4. Đối chiếu bảng tổng hợp 4 tầng kiểm thử cùng phần đánh giá các hạng mục chưa kiểm thử trong [`docs/evidence/w15-test-report.md`](../evidence/w15-test-report.md).
+   Kết quả mong đợi: `23` requests và `40/40` assertions đều đạt.
+3. Mở [`docs/evidence/w15-test-report.md`](../evidence/w15-test-report.md) trên IDE để chỉ ra 4 tầng kiểm thử đã làm (`119/119` pytest với `98%` coverage trên `main`, `115/115` pytest `99%` coverage ở mốc tag `v1.0.0`, Newman `23/23`, Redocly `0` lỗi) và phần chưa kiểm thử (Playwright E2E trình duyệt tự động, DAST OWASP ZAP, tải quy mô `> 10.000` phim, chaos test ngắt DB giữa giao dịch).
 
-## Phần 3: Đo hiệu năng trước và sau tối ưu
+---
 
-Phần này trình bày khoảng 2 phút, chứng minh điểm nghẽn khi `RecommendationService` tái fit `TfidfVectorizer` trên từng request và hiệu quả của In-Memory Versioned TF-IDF Cache.
+## Chặng 3 (03:30 - 05:30): Đánh giá hiệu năng trước và sau tối ưu
 
-1. Giới thiệu kịch bản tải tái hiện được trong `tests/perf/load_test.py` ở các mức 1, 10, 25 và 50 concurrent users trong 30 giây theo workload mix 6 nhóm gồm `catalog_list` 25%, `catalog_detail` 20%, `similar_movies` 20%, `personal_recommendations` 15%, `watch_progress` 10% và `media_range_206` 10%.
-2. Chạy một lượt đo nhanh trực tiếp vào Docker backend:
+Mục tiêu: chứng minh điểm nghẽn khi tính lại TF-IDF mỗi request và mức cải thiện sau khi dùng In-Memory Versioned TF-IDF Cache.
 
-```sh
-python3 tests/perf/load_test.py --base-url http://localhost:5000 --users 10 --duration 15 --warmup 2 --label live-demo
+1. Chạy một lượt load test tái hiện được ở mức `10` người dùng đồng thời trong `15` giây trực tiếp vào Docker backend:
+
+```powershell
+C:\Python314\python.exe tests/perf/load_test.py --base-url http://localhost:5000 --users 10 --duration 15 --warmup 2 --label live-demo
 ```
 
-3. Mở [`docs/evidence/w15-performance-evidence.md`](../evidence/w15-performance-evidence.md) để đối chiếu bảng Before vs After trên 100 phim với 19.851 request đạt 0,00% lỗi: tại 10 VUs, thông lượng tăng 75,1% từ 74,30 lên 130,09 RPS và p95 nhóm AI giảm 77,8% từ 387,74 xuống 86,09 ms; tại 50 VUs, thông lượng tăng 76,4% từ 67,53 lên 119,10 RPS và p95 nhóm AI giảm 49,1% từ 1.592,51 xuống 810,74 ms.
-4. Giải thích cơ chế tự hủy cache 3 lớp khi Admin thêm, sửa hoặc xóa phim và thể loại, kèm chữ ký DB đa worker và TTL 300 giây.
+2. Mở [`docs/evidence/w15-performance-evidence.md`](../evidence/w15-performance-evidence.md) hoặc slide biểu đồ để đối chiếu số liệu thực đo trên danh mục 100 phim (`19.851` request ở 4 mức `1`, `10`, `25`, `50` VUs, tỷ lệ lỗi `0,00%`):
+   - Tại `10` VUs: thông lượng tăng từ `74,30` lên `130,09` RPS (`+75,1%`), độ trễ p95 nhóm AI giảm từ `387,74` xuống `86,09 ms` (`-77,8%`).
+   - Tại `50` VUs: thông lượng tăng từ `67,53` lên `119,10` RPS (`+76,4%`), độ trễ p95 nhóm AI giảm từ `1.592,51` xuống `810,74 ms` (`-49,1%`).
+3. Giải thích ngắn cơ chế cache 3 lớp trong `backend/app/services/recommendation_service.py`: `threading.RLock` single-flight tránh thundering herd, snapshot bất biến tách ORM, và tự hủy qua Admin CRUD + DB catalog signature đa worker + TTL `300s`.
 
-## Phần 4: Kiểm chứng bảo mật trực tiếp
+---
 
-Phần này thực hiện khoảng 2,5 phút để kích hoạt trực tiếp giới hạn tần suất mặc định 10 request mỗi 60 giây trên `/api/v1/auth/login`, kiểm tra header bảo mật và truy vết log.
+## Chặng 4 (05:30 - 08:00): Kiểm chứng bảo mật trực tiếp
 
-1. Gửi 25 request liên tiếp tới `/api/v1/auth/login` để kích hoạt mã 429 trên cả 2 worker Gunicorn do bộ đếm lưu in-memory 10 request mỗi worker:
+Mục tiêu: kích hoạt thực tế cơ chế chống brute-force `429`, chặn truy cập chéo (Anti-IDOR), kiểm soát quyền RBAC và che dữ liệu nhạy cảm trong log.
 
-```sh
-for i in $(seq 1 25); do
-  curl -s -o /dev/null -w "req $i -> HTTP %{http_code}\n" \
-    -X POST http://localhost:5000/api/v1/auth/login \
-    -H "Content-Type: application/json" \
+1. Gửi 25 request liên tiếp tới `/api/v1/auth/login` để kích hoạt HTTP `429` trên cả 2 worker Gunicorn (ngưỡng `10` request / `60` giây mỗi IP theo worker):
+
+```powershell
+1..25 | ForEach-Object {
+  $code = curl.exe -s -o NUL -w "%{http_code}" -X POST http://localhost:5000/api/v1/auth/login `
+    -H "Content-Type: application/json" `
     -d '{"email":"minh.nguyen@example.com","password":"wrong-password"}'
-done
+  "req $_ -> HTTP $code"
+}
 ```
 
-2. Gửi thêm một request với cờ `-i` để kiểm tra `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, body RFC 7807 mã 429 với `errorCode: RATE_LIMIT_EXCEEDED`, cùng các header bảo mật `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` và `Cache-Control: no-store`.
-3. Kiểm chứng Anti-IDOR, RBAC và path traversal: token giả hoặc hết hạn trả `401`, user thường gọi `POST /api/v1/movies` hoặc vào `/admin` trả `403`, truy cập phim `hidden` hoặc đường dẫn `/media/..` trả `404`.
-4. Xem log backend để đối chiếu `traceId` và xác nhận mật khẩu, JWT cùng header `Authorization` đã bị che:
+2. Gửi thêm 1 request kèm `-i` để đọc header `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, body RFC 7807 `RATE_LIMIT_EXCEEDED` và các header bảo mật (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cache-Control: no-store`):
 
-```sh
-docker compose logs --tail=30 backend
+```powershell
+curl.exe -i -X POST http://localhost:5000/api/v1/auth/login `
+  -H "Content-Type: application/json" `
+  -d '{"email":"minh.nguyen@example.com","password":"wrong-password"}'
 ```
 
-## Phần 5: Thay đổi hợp đồng API từ v1 sang v2
+3. Kiểm chứng nhanh RBAC và path traversal:
+   - Trên trình duyệt đang đăng nhập `minh.nguyen@example.com`, thử truy cập `http://localhost:3000/admin` hoặc gọi `POST /api/v1/movies` bằng token user để thấy mã `403 Forbidden`.
+   - Thử truy cập path traversal `curl.exe -i "http://localhost:5000/media/../../openapi/openapi.yaml"` để xác nhận trả `404` nhờ `Path.resolve()`.
+4. Xem log backend để đối chiếu `traceId` và xác nhận mật khẩu / `Authorization` header bị thay thành `[REDACTED]`:
 
-Phần này thực hiện khoảng 2 phút để minh họa quản lý vòng đời API khi triển khai breaking change có kiểm soát.
-
-1. Gọi `GET /api/v1/movies` để xác nhận API cũ vẫn hoạt động và trả kèm 3 header chuẩn RFC 8594 gồm `Deprecation: true`, `Sunset` và `Link` với `rel="successor-version"`:
-
-```sh
-curl -i "http://localhost:5000/api/v1/movies?page=1&limit=2"
+```powershell
+docker compose logs --tail=25 backend
 ```
 
-2. Gọi `GET /api/v2/movies` để chỉ ra thay đổi cấu trúc payload gồm phân trang cursor `pagination`, object `rating` và object `playback`:
+---
 
-```sh
-curl -i "http://localhost:5000/api/v2/movies?limit=2"
+## Chặng 5 (08:00 - 10:00): Quản lý vòng đời API và breaking change từ v1 sang v2
+
+Mục tiêu: chứng minh cơ chế báo trước ngừng hỗ trợ theo RFC 8594 và ảnh hưởng thực tế của breaking change đối với consumer cũ.
+
+1. Gọi endpoint cũ `/api/v1/movies` để kiểm tra 3 header chuẩn RFC 8594 (`Deprecation: true`, `Sunset`, `Link` với `rel="successor-version"`):
+
+```powershell
+curl.exe -i "http://localhost:5000/api/v1/movies?page=1&limit=2"
 ```
 
-3. Chạy script minh họa trực tiếp vào server đang chạy để thấy consumer v1 gặp `KeyError: 'streamUrl'` khi trỏ sang v2, còn consumer đã nâng cấp chạy thông suốt:
+2. Gọi endpoint mới `/api/v2/movies` để chỉ ra cấu trúc mới gồm phân trang cursor `pagination`, object `rating` và object `playback`:
 
-```sh
-python3 tests/demo/consumer_v1_vs_v2.py http://localhost:5000
+```powershell
+curl.exe -i "http://localhost:5000/api/v2/movies?limit=2"
 ```
+
+3. Chạy script minh họa consumer cũ vs consumer mới trực tiếp vào Docker server đang chạy:
+
+```powershell
+C:\Python314\python.exe tests/demo/consumer_v1_vs_v2.py http://localhost:5000
+```
+
+   Kết quả cần chỉ ra: consumer viết cho `v1` gặp `KeyError: 'streamUrl'` khi đọc payload `v2`, còn consumer đã chuyển sang đọc `playback.streamUrl` và `pagination.nextCursor` xử lý thông suốt.
+
+---
+
+## Trả lời nhanh các câu hỏi thường gặp khi bảo vệ
+
+1. **Phần clip và ảnh cái kết AI có phải đang chạy demo offline không?**
+   Có. Khi `.env` chưa cấu hình `GEMINI_API_KEY`, nội dung văn bản do `local-narrative-engine` sinh cục bộ; còn 4 key-frame storyboard 16:9 của `Sintel` và 6 clip MP4 `/media/endings/*.mp4` là tài sản demo dựng sẵn để phát ổn định qua HTTP `206` trong lúc bảo vệ mà không tốn 30 đến 90 giây chờ render video trực tuyến. Khi gắn `GEMINI_API_KEY` vào `.env`, kịch bản gọi `gemini-2.5-flash` thật; nếu xuất clip MP4 từ Google Flow theo `flowPrompt` rồi đặt đúng tên `<movie-slug>-<tone>.mp4` trong `static/videos/endings/`, backend tự động phục vụ clip đó mà không phải sửa mã nguồn.
+2. **Vì sao nhóm chọn Modular Monolith thay vì tách ngay thành microservices?**
+   Quy mô dữ liệu MVP gồm vài trăm phim và người dùng, việc tách container riêng cho Recommendation hoặc Catalog sẽ phát sinh chi phí mạng nội bộ, đồng bộ nhất quán giữa PostgreSQL và vector index. Kiến trúc hiện tại chia rõ 4 tầng (`api`, `services`, `repositories`, `models`), cô lập snapshot TF-IDF không giữ session ORM và thiết kế sẵn ranh giới để tách `Recommendation Service` khi tải vượt ngưỡng 1 máy chủ.
+3. **Điểm hạn chế hiện tại của Rate Limit và TF-IDF Cache là gì?**
+   Cả hai đều lưu trong RAM của từng worker Gunicorn (`2 workers x 4 threads`). Do đó ngưỡng rate limit login áp dụng độc lập theo từng worker (tối đa 20 lần sai trên 2 worker thay vì 10 lần tuyệt đối trên toàn cụm) và mỗi worker giữ 1 bản sao ma trận TF-IDF riêng. Hướng khắc phục ở giai đoạn production là chuyển bộ đếm rate limit và snapshot cache sang Redis dùng chung.
+4. **Vì sao `v2` đổi sang cursor pagination và tránh làm gãy consumer như thế nào?**
+   Phân trang offset của `v1` có nhược điểm trùng hoặc sót dòng khi danh mục có thêm/ẩn phim ở giữa lúc cuộn trang, đồng thời `OFFSET` lớn gây chậm trên SQL. `v2` gom metadata lồng vào `pagination`, `rating`, `playback`, đồng thời giữ nguyên `/api/v1/movies` chạy song song kèm header RFC 8594 (`Deprecation`, `Sunset`, `Link`) để consumer có lộ trình nâng cấp 6 tháng mà không bị ngắt kết nối đột ngột.
+5. **Coverage đạt 98-99% nhưng hệ thống còn thiếu loại kiểm thử nào?**
+   Bộ pytest chủ yếu kiểm tra API, schema, bảo mật mức đơn vị/tích hợp trên Flask test client và Postman/Newman kiểm thử E2E trên Docker PostgreSQL 15. Nhóm chưa triển khai kiểm thử giao diện tự động trên trình duyệt thật bằng Playwright, chưa quét lỗ hổng động (DAST) bằng OWASP ZAP và chưa thử tải ở quy mô trên 10.000 phim hoặc chaos test ngắt kết nối DB giữa giao dịch.
+
+---
 
 ## Phương án dự phòng offline
 
-Nếu máy trình chiếu gặp sự cố Docker Daemon hoặc mất mạng trong lúc demo trực tiếp:
+Nếu máy trình chiếu không bật được Docker Desktop hoặc mạng chập chờn:
 
-1. Khởi chạy Flask backend bằng SQLite cục bộ với `DATABASE_URL="sqlite:///mnp_offline.db"` và Frontend Vite bằng `npm run dev` theo hướng dẫn trong [`README.md`](../../README.md), hoặc chạy `python3 tests/demo/consumer_v1_vs_v2.py` không cần tham số để chạy bằng Flask test client nội bộ.
-2. Sử dụng các báo cáo thực đo đã lưu sẵn để đối chiếu với giảng viên gồm [`docs/security/w15-security-review.md`](../security/w15-security-review.md), [`docs/evidence/w15-performance-evidence.md`](../evidence/w15-performance-evidence.md), [`docs/evidence/w15-test-report.md`](../evidence/w15-test-report.md) và [`docs/evidence/w14-docker-demo-check.txt`](../evidence/w14-docker-demo-check.txt).
+1. Chạy backend trực tiếp với SQLite cục bộ và chạy Vite dev server:
+   - Terminal 1 (từ `backend`): `C:\Python314\python.exe run.py` (kèm `$env:DATABASE_URL = "sqlite:///mnp_offline.db"`).
+   - Terminal 2 (từ `frontend`): `npm run dev`.
+2. Chạy `C:\Python314\python.exe tests/demo/consumer_v1_vs_v2.py` (không truyền URL) để minh họa bằng Flask test client nội bộ.
+3. Sử dụng ngay các tệp kết quả đã lưu sẵn trong `docs/evidence/` gồm [`w15-test-report.md`](../evidence/w15-test-report.md), [`w15-performance-evidence.md`](../evidence/w15-performance-evidence.md), [`w15-docker-release-check.txt`](../evidence/w15-docker-release-check.txt) và [`docs/security/w15-security-review.md`](../security/w15-security-review.md).
