@@ -6,6 +6,7 @@ from app.errors.exceptions import conflict
 from app.extensions import db
 from app.repositories.genre_repository import GenreRepository
 from app.schemas.genre_schema import serialize_genre, serialize_genre_list
+from app.services.recommendation_service import RecommendationService
 
 
 class GenreService:
@@ -31,4 +32,5 @@ class GenreService:
 
         genre = GenreRepository.create(name=data["name"], slug=data["slug"])
         db.session.commit()
+        RecommendationService.invalidate_cache("genre_created")
         return serialize_genre(genre)

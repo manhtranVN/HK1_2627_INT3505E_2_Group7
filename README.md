@@ -10,10 +10,10 @@ MNP là nền tảng khám phá, xem phim mẫu và gợi ý phim cá nhân hóa
 | [`frontend/`](frontend/)                   | Ứng dụng React + Vite + TypeScript cho người dùng và trang quản trị Admin UI cùng Nginx proxy.              |
 | [`docker-compose.yml`](docker-compose.yml) | Cấu hình khởi chạy full-stack gồm PostgreSQL 15, Flask backend, Frontend và Swagger UI.                        |
 | [`.env.example`](.env.example)             | Mẫu biến môi trường dùng cho Docker Compose và chạy cục bộ.                                                |
-| [`openapi/`](openapi/)                     | Hợp đồng API OpenAPI 3.0.3 chuẩn cho toàn bộ 21 operations và schema lỗi RFC 7807.                           |
+| [`openapi/`](openapi/)                     | Hợp đồng API OpenAPI 3.0.3 cho 21 operations v1, bản xem trước `openapi-v2-preview.yaml` và schema lỗi RFC 7807. |
 | [`static/videos/`](static/videos/)         | Các tệp video mẫu `.mp4` phục vụ kiểm thử HTTP `206` và tài liệu ghi công Blender CC BY 3.0.          |
-| [`tests/`](tests/)                         | Bộ kiểm thử tự động `pytest` và Postman / Newman collection 23 requests.                                    |
-| [`docs/`](docs/)                           | Kiến trúc hệ thống, mô hình dữ liệu, phân tích API design patterns, kịch bản demo và bằng chứng test. |
+| [`tests/`](tests/)                         | Bộ kiểm thử tự động `pytest`, Postman / Newman 23 requests, load test `tests/perf/` và demo `tests/demo/`. |
+| [`docs/`](docs/)                           | Kiến trúc, mô hình dữ liệu, phân tích patterns, bảo mật, hiệu năng, vòng đời API, DX, kịch bản demo và báo cáo. |
 | [`mock/`](mock/)                           | Cấu hình Prism Mock Server độc lập từ Tuần 12.                                                                |
 
 ## Cài đặt và khởi chạy full-stack bằng Docker
@@ -42,7 +42,8 @@ Khi khởi động, container `mnp-backend` tự động đợi PostgreSQL sẵn
 * Frontend React Web & Admin UI: `http://localhost:3000`
 * Swagger UI tích hợp trong Flask backend: `http://localhost:5000/docs`
 * Swagger UI container độc lập: `http://localhost:8080`
-* REST API Base URL: `http://localhost:5000/api/v1`
+* REST API v1 Base URL: `http://localhost:5000/api/v1`
+* REST API v2 Preview URL: `http://localhost:5000/api/v2`
 
 ## Tài khoản và dữ liệu mẫu sau khi seed
 
@@ -133,6 +134,12 @@ npm run dev
 * Kịch bản demo chính và dự phòng Tuần 14: [`docs/demo/demo-script-w14.md`](docs/demo/demo-script-w14.md)
 * Lịch sử thay đổi dự án: [`CHANGELOG.md`](CHANGELOG.md)
 * Báo cáo cuối kỳ và tiến độ Tuần 15: [`docs/progress-week15.md`](docs/progress-week15.md)
+* Đánh giá bảo mật 4 lớp Tuần 15: [`docs/security/w15-security-review.md`](docs/security/w15-security-review.md)
+* Bằng chứng hiệu năng và tối ưu TF-IDF Cache: [`docs/evidence/w15-performance-evidence.md`](docs/evidence/w15-performance-evidence.md)
+* Báo cáo kiểm thử tổng hợp Tuần 15: [`docs/evidence/w15-test-report.md`](docs/evidence/w15-test-report.md)
+* Kế hoạch quản lý vòng đời API và migration v1 sang v2: [`docs/lifecycle/api-lifecycle-and-migration.md`](docs/lifecycle/api-lifecycle-and-migration.md)
+* Hướng dẫn Developer Experience và Quickstart: [`docs/api/developer-experience-guide.md`](docs/api/developer-experience-guide.md)
+* Đặc tả OpenAPI v2 Preview: [`openapi/openapi-v2-preview.yaml`](openapi/openapi-v2-preview.yaml)
 * Phân tích API Design Patterns và Trade-offs: [`docs/design/api-patterns-and-tradeoffs.md`](docs/design/api-patterns-and-tradeoffs.md)
 * Kiến trúc hệ thống và phân tầng nội bộ: [`docs/design/architecture.md`](docs/design/architecture.md)
 * Thiết kế dữ liệu và tách Resource Model khỏi DB Schema: [`docs/design/resource-vs-db.md`](docs/design/resource-vs-db.md)

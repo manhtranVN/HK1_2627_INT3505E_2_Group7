@@ -2,14 +2,32 @@
 
 Ghi nhận các thay đổi của dự án MNP, Movie Navigator Promax, từ Tuần 11 đến Tuần 15.
 
-## v1.0.0: Tuần 15, bảo đảm chất lượng và bảo vệ giai đoạn 2
+## v1.0.0: Tuần 15, bảo đảm chất lượng và bảo vệ giai đoạn 2, 2026-12-15
 
-### Tính năng chờ chốt sau Bước 2
+### Bảo mật và giới hạn tần suất
 
-* Nhánh `feat/w15-security-rate-limit` của QPhong: rate limit HTTP 429 theo IP cho `/api/v1/auth/login` và `/auth/register` kèm `Retry-After` và `X-RateLimit-*`, header bảo mật `nosniff` và `DENY`, rà soát CORS, bộ test `tests/pytest/test_security_w15.py` và báo cáo `docs/security/w15-security-review.md`.
-* Nhánh `feat/w15-perf-test-report` của Nguyên: kịch bản load test `tests/perf/load_test.py` ở các mức 1, 10, 25 và 50 concurrent users, bộ nhớ đệm In-Memory Versioned TF-IDF Cache tự hủy khi dữ liệu thay đổi, cùng báo cáo `docs/evidence/w15-performance-evidence.md` và `docs/evidence/w15-test-report.md`.
-* Nhánh `feat/w15-lifecycle-dx-v2` của Mạnh: header RFC 8594 gồm `Deprecation`, `Sunset` và `Link` trên `GET /api/v1/movies`, endpoint `GET /api/v2/movies`, script `tests/demo/consumer_v1_vs_v2.py`, tài liệu `docs/lifecycle/api-lifecycle-and-migration.md` và `docs/api/developer-experience-guide.md`.
-* Nhánh `feat/w15-release-report-slides` của TPhong: tổng hợp `CHANGELOG.md` từ Tuần 11 đến Tuần 15, soạn kịch bản demo bảo vệ tại [`docs/demo/demo-script-w15.md`](docs/demo/demo-script-w15.md) và báo cáo cuối kỳ tại [`docs/progress-week15.md`](docs/progress-week15.md). Phần cập nhật đường dẫn trong [`README.md`](README.md), nghiệm thu Docker Compose sạch, chạy Newman trên PostgreSQL 15 và gắn tag `v1.0.0` thực hiện ở Bước 3.
+* Hợp nhất nhánh `feat/w15-security-rate-limit` của QPhong tại commit `88f1ee7`, bổ sung `backend/app/security/rate_limit.py` giới hạn tần suất cửa sổ cố định theo IP cho `POST /api/v1/auth/login` và `POST /api/v1/auth/register` với mặc định 10 request mỗi 60 giây, trả lỗi RFC 7807 HTTP 429 kèm `Retry-After` và các header `X-RateLimit-*`, đồng thời mặc định `TRUST_PROXY_HEADERS=false` để chặn giả mạo `X-Forwarded-For`.
+* Bổ sung `backend/app/security/headers.py` gắn `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Permitted-Cross-Domain-Policies: none` trên mọi phản hồi và `Cache-Control: no-store` cho nhóm `/api/v1/auth/*`.
+* Siết chặt cấu hình CORS trong `backend/app/config.py` và `backend/app/__init__.py`, từ chối wildcard `*` khi chạy `APP_ENV=production`.
+* Bổ sung 11 kịch bản kiểm thử bảo mật trong `tests/pytest/test_security_w15.py` và báo cáo đánh giá 4 lớp tại [`docs/security/w15-security-review.md`](docs/security/w15-security-review.md).
+
+### Hiệu năng và bộ nhớ đệm TF-IDF
+
+* Hợp nhất nhánh `feat/w15-perf-test-report` của Nguyên tại commit `a82af9a`, xây dựng công cụ đo tải tái hiện được bằng thư viện chuẩn Python tại `tests/perf/load_test.py` cho 4 mức 1, 10, 25 và 50 concurrent users trong 30 giây theo workload mix 6 nhóm.
+* Tối ưu nút thắt cổ chai `RecommendationService` bằng In-Memory Versioned TF-IDF Cache trong `backend/app/services/recommendation_service.py` với khóa `threading.RLock`, snapshot bất biến tách khỏi SQLAlchemy session và cơ chế tự hủy cache 3 lớp khi Admin gọi `POST/PATCH/DELETE /movies` hoặc `POST /genres`, kèm chữ ký DB đa worker và TTL 300 giây.
+* Kết quả thực đo trước và sau tối ưu trên 100 phim công khai với 19.851 request đạt 0.00% lỗi: thông lượng tăng 75.1% tại 10 VUs từ 74.30 lên 130.09 RPS và tăng 76.4% tại 50 VUs từ 67.53 lên 119.10 RPS; độ trễ p95 nhóm AI giảm 77.8% tại 10 VUs từ 387.74 xuống 86.09 ms và giảm 49.1% tại 50 VUs từ 1592.51 xuống 810.74 ms.
+* Bổ sung 6 test cho TF-IDF Cache trong `tests/pytest/test_tfidf_cache.py`, bằng chứng hiệu năng tại [`docs/evidence/w15-performance-evidence.md`](docs/evidence/w15-performance-evidence.md) và báo cáo kiểm thử 4 tầng tại [`docs/evidence/w15-test-report.md`](docs/evidence/w15-test-report.md).
+
+### Quản lý vòng đời API và trải nghiệm lập trình viên
+
+* Hợp nhất nhánh `feat/w15-lifecycle-dx-v2` của Mạnh tại commit `ecd75b8`, gắn các header vòng đời chuẩn RFC 8594 gồm `Deprecation: true`, `Sunset` và `Link` với `rel="successor-version"` trên `GET /api/v1/movies` và `GET /api/v1/movies/{id}`.
+* Triển khai preview `GET /api/v2/movies` và `GET /api/v2/movies/{id}` trong `backend/app/api/movies_v2.py` cùng đặc tả [`openapi/openapi-v2-preview.yaml`](openapi/openapi-v2-preview.yaml), chuyển đổi có kiểm soát sang phân trang cursor `pagination`, object `rating` và object `playback`.
+* Bổ sung script minh họa tác động breaking change tại `tests/demo/consumer_v1_vs_v2.py`, 3 test vòng đời trong `tests/pytest/test_api_lifecycle_v2.py`, tài liệu [`docs/lifecycle/api-lifecycle-and-migration.md`](docs/lifecycle/api-lifecycle-and-migration.md) và [`docs/api/developer-experience-guide.md`](docs/api/developer-experience-guide.md).
+
+### Phát hành và tài liệu bảo vệ
+
+* Cập nhật [`README.md`](README.md) dẫn tới toàn bộ tài liệu bảo mật, hiệu năng, kiểm thử, vòng đời API, DX và OpenAPI v2 Preview.
+* Hoàn thiện kịch bản demo bảo vệ tại [`docs/demo/demo-script-w15.md`](docs/demo/demo-script-w15.md), báo cáo cuối kỳ tại [`docs/progress-week15.md`](docs/progress-week15.md) và tổng hợp `CHANGELOG.md` từ Tuần 11 đến Tuần 15.
 
 ## v0.14.0: Tuần 14, hoàn thiện MVP full-stack, 2026-12-09
 
