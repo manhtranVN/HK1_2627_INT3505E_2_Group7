@@ -23,7 +23,7 @@ def create_app(config_object: type[Config] | object = Config) -> Flask:
         resources={
             r"/api/*": {
                 "origins": app.config.get("CORS_ORIGINS", "*"),
-                "expose_headers": ["X-Trace-Id", "Location"],
+                "expose_headers": ["X-Trace-Id", "Location", "Deprecation", "Sunset", "Link"],
             }
         },
     )
