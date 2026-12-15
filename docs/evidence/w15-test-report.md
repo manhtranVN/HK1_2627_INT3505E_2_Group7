@@ -2,7 +2,7 @@
 
 **Dự án:** MNP — Movie Navigator Promax · **Môn:** INT3505E (Nhóm 7)  
 **Nhánh thực thi:** `feat/w15-perf-test-report` (tách từ `origin/main@cd66f22`)  
-**Phụ trách tổng hợp QA:** Nguyên · **Ngày cập nhật:** 15/12/2026
+**Ngày cập nhật:** 15/12/2026
 
 ---
 
@@ -16,7 +16,7 @@ Hệ thống **MNP API** được kiểm chứng toàn diện trên 4 tầng ki�
 | **2. Integration (HTTP API, DB, Media, AI Cache, E2E)** | `test_auth.py` (3), `test_genres.py` (1), `test_movies.py` (4), `test_health_and_docs.py` (3), `test_me.py` (7), `test_recommendations.py` (5), `test_media.py` (4), `test_db_migration_and_seed.py` (3), `test_logging_and_edge_cases.py` (33), `test_tfidf_cache.py` Admin Integration (1) | **64** | **64 / 64 PASS (100%)** | [w15-pytest-coverage-report.txt](w15-pytest-coverage-report.txt) |
 | **2b. HTTP API Regression (Postman / Newman)** | `tests/postman/mnp-week13-qa.postman_collection.json` (23 requests / 40 assertions) | **23** *(40 assertions)* | **23 / 23 PASS (40/40)** | [w15-newman-postgres-report.txt](w15-newman-postgres-report.txt) |
 | **2c. OpenAPI 3.0.3 Contract Lint** | `npx @redocly/cli lint openapi/openapi.yaml` | **21 operations** | **0 lỗi** *(4 dev warnings, 220 ms)* | Đã xác minh trực tiếp |
-| **3. Security (Auth, RBAC, Anti-IDOR, RFC 7807)** | `test_e2e_and_security.py` (3) + các test bảo mật/redaction trong `test_auth.py`, `test_logging_and_edge_cases.py`, `test_media.py` *(và bổ sung 11 kịch bản Rate Limit 429 / Security Headers / CORS ở nhánh QPhong)* | **3** *(trên nhánh này)* + **11** *(nhánh Security)* | **100% PASS** | [w15-pytest-coverage-report.txt](w15-pytest-coverage-report.txt) · `docs/security/w15-security-review.md` |
+| **3. Security (Auth, RBAC, Anti-IDOR, RFC 7807)** | `test_e2e_and_security.py` (3) + các test bảo mật/redaction trong `test_auth.py`, `test_logging_and_edge_cases.py`, `test_media.py` *(và bổ sung 11 kịch bản Rate Limit 429 / Security Headers / CORS ở nhánh Security)* | **3** *(trên nhánh này)* + **11** *(nhánh Security)* | **100% PASS** | [w15-pytest-coverage-report.txt](w15-pytest-coverage-report.txt) · `docs/security/w15-security-review.md` |
 | **4. Performance & Load Testing** | `tests/perf/load_test.py` (`1`, `10`, `25`, `50` VUs × `30s`, danh mục 100 phim, workload mix 6 nhóm) | **19,851 HTTP requests** *(7,658 Base + 12,193 Opt)* | **0.00% lỗi**, **+76.4% RPS** tại 50 VUs, **-77.8% AI p95** tại 10 VUs | [w15-performance-evidence.md](w15-performance-evidence.md) |
 
 > **Tổng kết trực tiếp trên nhánh `feat/w15-perf-test-report`:** **101/101 `pytest` pass** (`29.37s`, **99% statement coverage**), **23/23 Newman requests** (`40/40` assertions, `2.8s`, avg `40 ms`), **0 lỗi OpenAPI lint**, và **19,851/19,851 request load test thành công (0.00% lỗi)**.  
@@ -43,12 +43,12 @@ Hệ thống **MNP API** được kiểm chứng toàn diện trên 4 tầng ki�
 - **Admin Invalidation Integration (`test_tfidf_cache.py` — 1 E2E test mới):** Kiểm chứng trực tiếp qua HTTP API rằng các thao tác `POST /api/v1/movies` (`version 1 -> 2`), `PATCH /api/v1/movies/{id}` (`2 -> 3`), `DELETE /api/v1/movies/{id}` (`3 -> 4`) và `POST /api/v1/genres` (`4 -> 5`) đều lập tức làm mới cache và phản ánh ngay lập tức trên `GET /api/v1/movies/{id}/similar` (phim mới xuất hiện ngay, tiêu đề mới cập nhật ngay, phim xóa mềm biến mất ngay).
 - **Database Migration & Seed (`test_db_migration_and_seed.py` — 3 tests):** Xác minh `alembic upgrade head` / `downgrade base`, kiểm tra ràng buộc khóa ngoại/CHECK/composite PK, xác minh sinh DDL PostgreSQL 15 hợp lệ ở chế độ offline, và kiểm chứng `backend/scripts/seed.py` chạy idempotent.
 - **Postman / Newman HTTP Regression (23 requests / 40 assertions):** Toàn bộ 4 nhóm (*System & Catalog*, *Auth + `/me/*` + AI Cold-start → Content-based*, *Negative RFC 7807 `400/401/403/404/409/422`*, *Anti-IDOR User B vs User A*) đạt **23/23 PASS, 40/40 assertions, 0 fail** trong `2.8s` (trung bình `40 ms`, trong đó `GET /me/recommendations` `content_based` chỉ còn `10 ms`).
-  - *Ghi chú môi trường Newman:* Do máy chạy kiểm thử không cài Docker Desktop, lượt chạy Tuần 15 thực hiện trên backend Flask thật (`TFIDF_CACHE_ENABLED=true`) + Alembic + `seed.py` trên SQLite fallback; bằng chứng Docker PostgreSQL 15 trước đó được lưu tại [w13-newman-postgres-report.txt](w13-newman-postgres-report.txt) (23/23 pass), DDL PostgreSQL 15 đã xác minh bằng `test_alembic_generates_postgresql_ddl_offline`, và TPhong sẽ chạy lại 1 lệnh Newman trên cụm Docker PostgreSQL 15 sạch tại Bước 3 chốt release `v1.0.0`.
+  - *Ghi chú môi trường Newman:* Do máy chạy kiểm thử không cài Docker Desktop, lượt chạy trên nhánh này thực hiện trên backend Flask thật (`TFIDF_CACHE_ENABLED=true`) + Alembic + `seed.py` trên SQLite fallback; bằng chứng Docker PostgreSQL 15 được lưu tại [w13-newman-postgres-report.txt](w13-newman-postgres-report.txt) và [w15-newman-postgres-report.txt](w15-newman-postgres-report.txt) (23/23 pass), DDL PostgreSQL 15 đã xác minh bằng `test_alembic_generates_postgresql_ddl_offline`.
 
 ### 2.3. Tầng Security
 
 - **Trên nhánh hiện tại (`feat/w15-perf-test-report`):** Xác minh đầy đủ ma trận lỗi chuẩn RFC 7807 (`400/401/403/404/409/415/422/500`), khóa cứng `role="user"` khi đăng ký, cô lập Anti-IDOR giữa User A và User B (chặn trường `userId` thừa -> `422`), che phim `hidden` trả `404`, tương quan `X-Trace-Id` giữa HTTP header / ProblemDetails / JSON log, khử dữ liệu nhạy cảm `[REDACTED]` (password, JWT, `Authorization`), và chống Path Traversal tại `/media/*`.
-- **Phối hợp với nhánh Bảo mật Tuần 15 (`feat/w15-security-rate-limit` — QPhong):** Bổ sung `tests/pytest/test_security_w15.py` (11 kịch bản chuyên sâu) kiểm chứng IP Rate Limiting `429 RATE_LIMIT_EXCEEDED` + `Retry-After` / `X-RateLimit-*` + reset cửa sổ thời gian, chống giả mạo `X-Forwarded-For`, HTTP Security Headers (`nosniff`, `DENY`, `Cache-Control: no-store`), siết chặt `CORS_ORIGINS` production, JWT `alg=none`/hết hạn, và phủ 100% các nhánh lỗi còn lại trong `health.py`, `media.py`, `logging_middleware.py` (chi tiết xem `docs/security/w15-security-review.md`).
+- **Phối hợp với nhánh Bảo mật Tuần 15 (`feat/w15-security-rate-limit`):** Bổ sung `tests/pytest/test_security_w15.py` (11 kịch bản chuyên sâu) kiểm chứng IP Rate Limiting `429 RATE_LIMIT_EXCEEDED` + `Retry-After` / `X-RateLimit-*` + reset cửa sổ thời gian, chống giả mạo `X-Forwarded-For`, HTTP Security Headers (`nosniff`, `DENY`, `Cache-Control: no-store`), siết chặt `CORS_ORIGINS` production, JWT `alg=none`/hết hạn, và phủ 100% các nhánh lỗi còn lại trong `health.py`, `media.py`, `logging_middleware.py` (chi tiết xem `docs/security/w15-security-review.md`).
 
 ### 2.4. Tầng Performance & Load Testing
 
@@ -70,8 +70,8 @@ Chạy `pytest -v --cov=app --cov-report=term-missing tests/pytest` trên nhánh
 | **`repositories/recommendation_repository.py`** | **64** | **0** | **100%** | Phủ toàn bộ query gợi ý, catalog signature & targeted rating stats |
 | **`services/movie_service.py` & `genre_service.py`** | **116** | **0** | **100%** | Bao gồm toàn bộ hook `invalidate_cache()` trên CRUD Admin |
 | `models/*`, `errors/*`, `security/*`, `extensions.py`, `config.py` | 306 | 0 | **100%** | Phủ tuyệt đối các lớp cốt lõi |
-| `api/*` (`health.py`, `media.py`, `docs.py`, các blueprint khác) | 288 | 9 | **97%** | 8 dòng miss nằm ở `health.py` (lỗi DB) & `media.py` (byte-range biên) — đã được nhánh QPhong phủ 100% |
-| `logging_middleware.py` | 112 | 4 | **96%** | 4 dòng cấu hình handler non-testing — đã được nhánh QPhong phủ 100% |
+| `api/*` (`health.py`, `media.py`, `docs.py`, các blueprint khác) | 288 | 9 | **97%** | 8 dòng miss nằm ở `health.py` (lỗi DB) & `media.py` (byte-range biên) — đã được phủ 100% ở nhánh `feat/w15-security-rate-limit` |
+| `logging_middleware.py` | 112 | 4 | **96%** | 4 dòng cấu hình handler non-testing — đã được phủ 100% ở nhánh `feat/w15-security-rate-limit` |
 | `schemas/*`, `repositories/*`, `services/me_service.py` | 785 | 13 | **98%** | Nhánh phòng thủ phụ (missing required field / empty DB fallback) |
 | **Tổng cộng (`backend/app/`)** | **1,976** | **26** | **99%** | **101 / 101 tests pass trong `29.37s`** |
 

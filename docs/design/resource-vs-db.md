@@ -2,7 +2,7 @@
 
 [Resource Model](resource-model.drawio) mô tả tài nguyên và JSON phía consumer; [ERD](erd.drawio) mô tả lưu trữ, khóa và quan hệ. [OpenAPI](../../openapi/openapi.yaml) là hợp đồng HTTP; tên trường JSON theo core dùng camelCase, cột PostgreSQL dùng snake_case.
 
-Resource Model giữ hai trang: **01 - Resource URI Hierarchy** và **02 - API Representations**. Trang 01 nối theo phân cấp URL, không phải trình tự gọi API. Trang 02 dùng nét liền cho object/array nhúng, nét đứt cho UUID reference hoặc ngữ cảnh chủ sở hữu. Các khối AI được ghi rõ là dự kiến của Nguyên, chưa có operation trong contract nhánh QPhong.
+Resource Model giữ hai trang: **01 - Resource URI Hierarchy** và **02 - API Representations**. Trang 01 nối theo phân cấp URL, không phải trình tự gọi API. Trang 02 dùng nét liền cho object/array nhúng, nét đứt cho UUID reference hoặc ngữ cảnh chủ sở hữu. Các khối AI được đánh dấu dự kiến tách mô-đun riêng sau contract nền tảng.
 
 ERD giữ bố cục gọn, 8 bảng và 10 FK; PK vàng, FK xanh, PK/FK tím. Khóa chính ghép bảo đảm duy nhất theo cặp ở bảng nối/tương tác. Có bổ sung trường lưu trữ cần cho Catalog core, không thêm bảng mới.
 
@@ -19,7 +19,7 @@ ERD giữ bố cục gọn, 8 bảng và 10 FK; PK vàng, FK xanh, PK/FK tím. K
 | Hiển thị phim | movies.is_published | status published/hidden |
 | Ngày phát hành | movies.release_date | releaseYear lấy phần năm; phim published phải có năm hợp lệ |
 | Chọn thể loại | user_genre_preferences nhiều dòng | genreIds[] thay toàn bộ tập; GET nhúng thêm genres[] |
-| AI | Không có bảng recommendations trong ERD | Ngữ cảnh dự kiến trên sơ đồ, contract AI do Nguyên bổ sung |
+| AI | Không có bảng recommendations trong ERD | Ngữ cảnh dự kiến trên sơ đồ, bổ sung ở nhánh AI Recommendations |
 
 MovieSummary có genres[] nhúng là ví dụ API khác DB: consumer không cần biết movie_genres hoặc thực hiện JOIN. Thuộc tính slug được lưu riêng, không dùng thay UUID định danh tài nguyên. director/cast phục vụ MovieDetail được lưu trong movies.
 
@@ -31,7 +31,7 @@ MovieSummary có genres[] nhúng là ví dụ API khác DB: consumer không cầ
 - watch_progress chỉ giữ trạng thái hiện tại; lịch sử sự kiện xem là mở rộng riêng, chưa thêm vào ERD 8 bảng.
 - DTO che tên cột và storage key, cho phép đổi cách lưu trữ mà giữ hợp đồng API.
 
-Các quyết định cần chốt và kịch bản bàn giao nằm trong [handoff QPhong](../handoff/qphong-week12.md).
+Các quyết định kỹ thuật và kịch bản bàn giao được lưu tại [tài liệu bàn giao Tuần 12](../handoff/qphong-week12.md).
 
 <!-- BEGIN GENERATED DATA -->
 
@@ -152,27 +152,27 @@ Thiết kế PostgreSQL; chưa phải migration. PK ghép đồng thời bảo �
 
 > Sinh từ [OpenAPI](../../openapi/openapi.yaml). `x-db-tables` ghi bảng đọc/ghi; `x-db-table` ánh xạ DTO.
 
-| Operation | operationId | Người phụ trách | Bảng liên quan |
+| Operation | operationId | Phân hệ | Bảng liên quan |
 |---|---|---|---|
-| `GET /health` | `getHealthStatus` | Mạnh | Không lưu DB |
-| `POST /auth/register` | `registerUser` | Mạnh | Không lưu DB |
-| `POST /auth/login` | `loginUser` | Mạnh | Không lưu DB |
-| `GET /auth/me` | `getCurrentUserProfile` | Mạnh | Không lưu DB |
-| `GET /movies` | `listMovies` | Mạnh | Không lưu DB |
-| `POST /movies` | `createMovie` | Mạnh | Không lưu DB |
-| `GET /movies/{movieId}` | `getMovieById` | Mạnh | Không lưu DB |
-| `PATCH /movies/{movieId}` | `updateMovie` | Mạnh | Không lưu DB |
-| `DELETE /movies/{movieId}` | `deleteMovie` | Mạnh | Không lưu DB |
-| `GET /genres` | `listGenres` | Mạnh | Không lưu DB |
-| `POST /genres` | `createGenre` | Mạnh | Không lưu DB |
-| `GET /me/favorites` | `listMyFavorites` | QPhong | `favorites`, `movies`, `genres`, `movie_genres`, `ratings` |
-| `PUT /me/favorites/{movieId}` | `putMyFavorite` | QPhong | `favorites`, `movies` |
-| `DELETE /me/favorites/{movieId}` | `deleteMyFavorite` | QPhong | `favorites` |
-| `PUT /me/ratings/{movieId}` | `putMyRating` | QPhong | `ratings`, `movies` |
-| `GET /me/watch-progress` | `listMyContinueWatching` | QPhong | `watch_progress`, `movies`, `genres`, `movie_genres`, `ratings` |
-| `PUT /me/watch-progress/{movieId}` | `putMyWatchProgress` | QPhong | `watch_progress`, `movies` |
-| `GET /me/preferences/genres` | `getMyGenrePreferences` | QPhong | `user_genre_preferences`, `genres` |
-| `PUT /me/preferences/genres` | `putMyGenrePreferences` | QPhong | `user_genre_preferences`, `genres` |
+| `GET /health` | `getHealthStatus` | System | Không lưu DB |
+| `POST /auth/register` | `registerUser` | Auth | Không lưu DB |
+| `POST /auth/login` | `loginUser` | Auth | Không lưu DB |
+| `GET /auth/me` | `getCurrentUserProfile` | Auth | Không lưu DB |
+| `GET /movies` | `listMovies` | Catalog | Không lưu DB |
+| `POST /movies` | `createMovie` | Catalog (Admin) | Không lưu DB |
+| `GET /movies/{movieId}` | `getMovieById` | Catalog | Không lưu DB |
+| `PATCH /movies/{movieId}` | `updateMovie` | Catalog (Admin) | Không lưu DB |
+| `DELETE /movies/{movieId}` | `deleteMovie` | Catalog (Admin) | Không lưu DB |
+| `GET /genres` | `listGenres` | Catalog | Không lưu DB |
+| `POST /genres` | `createGenre` | Catalog (Admin) | Không lưu DB |
+| `GET /me/favorites` | `listMyFavorites` | Me Interactions | `favorites`, `movies`, `genres`, `movie_genres`, `ratings` |
+| `PUT /me/favorites/{movieId}` | `putMyFavorite` | Me Interactions | `favorites`, `movies` |
+| `DELETE /me/favorites/{movieId}` | `deleteMyFavorite` | Me Interactions | `favorites` |
+| `PUT /me/ratings/{movieId}` | `putMyRating` | Me Interactions | `ratings`, `movies` |
+| `GET /me/watch-progress` | `listMyContinueWatching` | Me Interactions | `watch_progress`, `movies`, `genres`, `movie_genres`, `ratings` |
+| `PUT /me/watch-progress/{movieId}` | `putMyWatchProgress` | Me Interactions | `watch_progress`, `movies` |
+| `GET /me/preferences/genres` | `getMyGenrePreferences` | Me Interactions | `user_genre_preferences`, `genres` |
+| `PUT /me/preferences/genres` | `putMyGenrePreferences` | Me Interactions | `user_genre_preferences`, `genres` |
 
 ### DTO không trùng nguyên dạng với bảng
 

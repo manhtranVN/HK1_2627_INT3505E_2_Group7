@@ -2,7 +2,7 @@
 
 **Dự án:** MNP — Movie Navigator Promax · **Môn:** INT3505E (Nhóm 7)  
 **Nhánh triển khai:** `feat/w15-perf-test-report` (tách từ `origin/main@cd66f22`)  
-**Phụ trách Hiệu năng & QA:** Nguyên · **Ngày thực đo:** 15/12/2026  
+**Ngày thực đo:** 15/12/2026  
 **Công cụ đo tái hiện được:** [`tests/perf/load_test.py`](../../tests/perf/load_test.py) *(100% thư viện chuẩn Python — không cần cài thêm công cụ ngoài)*
 
 ---

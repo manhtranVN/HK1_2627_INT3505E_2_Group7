@@ -2,7 +2,7 @@
 
 **Dự án:** MNP — Movie Navigator Promax · **Môn:** INT3505E (Nhóm 7)  
 **Nhánh triển khai:** `feat/w15-security-rate-limit` (trên nền `origin/main@cd66f22`)  
-**Phụ trách Bảo mật:** QPhong · **Ngày cập nhật:** 15/12/2026
+**Ngày cập nhật:** 15/12/2026
 
 ---
 

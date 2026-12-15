@@ -62,7 +62,7 @@
         <mxCell id="uri:/movies/{movieId}/similar" value="/movies/{movieId}/similar" style="swimlane;html=1;startSize=36;horizontal=1;rounded=0;fillColor=#f3e8ff;swimlaneFillColor=#ffffff;strokeColor=#94a3b8;fontColor=#0f172a;fontStyle=1;fontFamily=Arial;fontSize=18;align=left;spacingLeft=12;" vertex="1" parent="1">
           <mxGeometry x="1630" y="939.0" width="580" height="132" as="geometry" />
         </mxCell>
-        <mxCell id="uri:/movies/{movieId}/similar.detail" value="&lt;div&gt;AI DỰ KIẾN · Nguyên&lt;br&gt;Nhánh URL; không tự suy ra CRUD&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontFamily=Arial;fontSize=15;fontColor=#334155;spacingLeft=8;spacingRight=8;" vertex="1" parent="uri:/movies/{movieId}/similar">
+        <mxCell id="uri:/movies/{movieId}/similar.detail" value="&lt;div&gt;AI DỰ KIẾN&lt;br&gt;Nhánh URL; không tự suy ra CRUD&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontFamily=Arial;fontSize=15;fontColor=#334155;spacingLeft=8;spacingRight=8;" vertex="1" parent="uri:/movies/{movieId}/similar">
           <mxGeometry x="0" y="36" width="580" height="96" as="geometry" />
         </mxCell>
         <mxCell id="uri:/genres" value="/genres" style="swimlane;html=1;startSize=36;horizontal=1;rounded=0;fillColor=#dbeafe;swimlaneFillColor=#ffffff;strokeColor=#94a3b8;fontColor=#0f172a;fontStyle=1;fontFamily=Arial;fontSize=18;align=left;spacingLeft=12;" vertex="1" parent="1">
@@ -128,7 +128,7 @@
         <mxCell id="uri:/me/recommendations" value="/me/recommendations" style="swimlane;html=1;startSize=36;horizontal=1;rounded=0;fillColor=#f3e8ff;swimlaneFillColor=#ffffff;strokeColor=#94a3b8;fontColor=#0f172a;fontStyle=1;fontFamily=Arial;fontSize=18;align=left;spacingLeft=12;" vertex="1" parent="1">
           <mxGeometry x="1030" y="2079.0" width="500" height="132" as="geometry" />
         </mxCell>
-        <mxCell id="uri:/me/recommendations.detail" value="&lt;div&gt;AI DỰ KIẾN · Nguyên&lt;br&gt;Nhánh URL; không tự suy ra CRUD&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontFamily=Arial;fontSize=15;fontColor=#334155;spacingLeft=8;spacingRight=8;" vertex="1" parent="uri:/me/recommendations">
+        <mxCell id="uri:/me/recommendations.detail" value="&lt;div&gt;AI DỰ KIẾN&lt;br&gt;Nhánh URL; không tự suy ra CRUD&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontFamily=Arial;fontSize=15;fontColor=#334155;spacingLeft=8;spacingRight=8;" vertex="1" parent="uri:/me/recommendations">
           <mxGeometry x="0" y="36" width="500" height="96" as="geometry" />
         </mxCell>
         <mxCell id="uri:-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748b;strokeWidth=1.8;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;startArrow=none;endArrow=none;" edge="1" parent="1" source="uri:" target="uri:/health">
@@ -354,13 +354,13 @@
         <mxCell id="RecommendationResult" value="RecommendationResult" style="swimlane;html=1;startSize=44;horizontal=1;rounded=0;fillColor=#f3e8ff;swimlaneFillColor=#ffffff;strokeColor=#94a3b8;fontColor=#0f172a;fontStyle=1;fontFamily=Arial;fontSize=21;align=left;spacingLeft=12;" vertex="1" parent="1">
           <mxGeometry x="650" y="1620" width="440" height="265" as="geometry" />
         </mxCell>
-        <mxCell id="RecommendationResult.fields" value="&lt;div&gt;« AI dự kiến · Nguyên »&lt;br&gt;items: RecommendationItem[]&lt;br&gt;strategy: string&lt;br&gt;modelVersion: string | null&lt;br&gt;generatedAt: date-time&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontFamily=Arial;fontSize=17;fontColor=#334155;spacingLeft=8;spacingRight=8;" vertex="1" parent="RecommendationResult">
+        <mxCell id="RecommendationResult.fields" value="&lt;div&gt;« AI dự kiến »&lt;br&gt;items: RecommendationItem[]&lt;br&gt;strategy: string&lt;br&gt;modelVersion: string | null&lt;br&gt;generatedAt: date-time&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontFamily=Arial;fontSize=17;fontColor=#334155;spacingLeft=8;spacingRight=8;" vertex="1" parent="RecommendationResult">
           <mxGeometry x="0" y="44" width="440" height="221" as="geometry" />
         </mxCell>
         <mxCell id="RecommendationItem" value="RecommendationItem" style="swimlane;html=1;startSize=44;horizontal=1;rounded=0;fillColor=#f3e8ff;swimlaneFillColor=#ffffff;strokeColor=#94a3b8;fontColor=#0f172a;fontStyle=1;fontFamily=Arial;fontSize=21;align=left;spacingLeft=12;" vertex="1" parent="1">
           <mxGeometry x="1410" y="1620" width="450" height="235" as="geometry" />
         </mxCell>
-        <mxCell id="RecommendationItem.fields" value="&lt;div&gt;« AI dự kiến · Nguyên »&lt;br&gt;movie: MovieSummary&lt;br&gt;score: number&lt;br&gt;reason: string&lt;br&gt;score xếp hạng: 0..1&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontFamily=Arial;fontSize=17;fontColor=#334155;spacingLeft=8;spacingRight=8;" vertex="1" parent="RecommendationItem">
+        <mxCell id="RecommendationItem.fields" value="&lt;div&gt;« AI dự kiến »&lt;br&gt;movie: MovieSummary&lt;br&gt;score: number&lt;br&gt;reason: string&lt;br&gt;score xếp hạng: 0..1&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontFamily=Arial;fontSize=17;fontColor=#334155;spacingLeft=8;spacingRight=8;" vertex="1" parent="RecommendationItem">
           <mxGeometry x="0" y="44" width="450" height="191" as="geometry" />
         </mxCell>
         <mxCell id="api-ref0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748b;strokeWidth=1.8;exitX=1.0;exitY=0.22641509433962265;exitPerimeter=0;entryX=0.0;entryY=0.2926829268292683;entryPerimeter=0;startArrow=none;endArrow=none;dashed=1;" edge="1" parent="1" source="User" target="Favorite">
