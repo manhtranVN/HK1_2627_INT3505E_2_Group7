@@ -1,53 +1,54 @@
-# API as a Product & Developer Experience (DX) Guide
+# Hướng dẫn trải nghiệm lập trình viên (DX) và API sản phẩm
 
-**Sản phẩm API:** MNP — Movie Navigator Promax (`OpenAPI 3.0.3` + Streaming HTTP `206`)  
-**Tài liệu Mục A.4 & B (Tuần 15)** · **Base URL:** `http://localhost:5000/api/v1` · **Swagger UI:** `http://localhost:5000/docs`
+Sản phẩm API: MNP, Movie Navigator Promax (`OpenAPI 3.0.3` + Streaming HTTP `206`)
+Tài liệu mục A.4 & B (Tuần 15) · Base URL: `http://localhost:5000/api/v1` · Swagger UI: `http://localhost:5000/docs`
 
----
+## 1. Định vị giá trị cho API consumer và chỉ số thành công
 
-## 1. Định vị Giá trị cho API Consumers & Chỉ số Thành công
+MNP là hệ thống Catalog, Personalization và Streaming API phục vụ nhiều nhóm tích hợp:
 
-MNP không chỉ là backend nội bộ cho 1 ứng dụng mà đóng vai trò **Catalog + Personalization + Streaming API** sẵn sàng tích hợp:
-
-| Nhóm Consumer | Nhu cầu tích hợp chính | Giá trị MNP cung cấp |
+| Nhóm consumer | Nhu cầu tích hợp chính | Thành phần MNP cung cấp |
 | :--- | :--- | :--- |
-| **1. React Web SPA (`:3000`)** | Tìm kiếm, lọc phim, phát video tua nhanh, lưu yêu thích/tiến độ, gợi ý cá nhân | Response DTO gọn theo màn hình, HTTP `206` chuẩn HTML5 `<video>`, idempotent `PUT` an toàn khi retry |
-| **2. Admin Studio (`/admin`)** | Quản trị danh mục phim & thể loại an toàn | RBAC `@admin_required` rõ ràng (`403`), Soft Delete + Restore bảo toàn lịch sử tương tác |
-| **3. Đối tác / Ứng dụng Thứ ba** | Nhúng danh mục phim + gợi ý nội dung theo sở thích người dùng | OpenAPI nhất quán `100%`, cold-start fallback giải thích được (`reason` tiếng Việt) + chuẩn lỗi RFC 7807 |
+| 1. React Web SPA (`:3000`) | Tìm kiếm, lọc phim, phát video tua nhanh, lưu yêu thích/tiến độ, gợi ý cá nhân | Response DTO gọn theo màn hình, HTTP `206` chuẩn HTML5 `<video>`, `PUT` idempotent an toàn khi retry |
+| 2. Admin Studio (`/admin`) | Quản trị danh mục phim và thể loại | Phân quyền RBAC `@admin_required` (`403`), xóa mềm và khôi phục dữ liệu không làm mất lịch sử tương tác |
+| 3. Đối tác / ứng dụng thứ ba | Nhúng danh mục phim và gợi ý nội dung theo sở thích người dùng | OpenAPI khớp `100%` với mã nguồn, cold-start fallback giải thích được (`reason` tiếng Việt) và chuẩn lỗi RFC 7807 |
 
-### Bộ Chỉ số Đánh giá Thành công (SLIs / SLOs)
-- **Thời gian gọi API thành công đầu tiên (TTFC):** `< 5 phút` từ lúc clone repo nhờ Docker 1 lệnh và tài khoản seed sẵn.
-- **Độ nhất quán Hợp đồng:** `0` lỗi lint trên OpenAPI, `21/21` operations khớp mã nguồn và ví dụ thực tế.
-- **Độ trễ & Tính sẵn sàng:** `GET /health` đạt `99.5%+` uptime trong giờ vận hành; suy luận AI TF-IDF runtime `< 20 ms` (p95) trên danh mục MVP; tỷ lệ lỗi server `5xx < 0.1%`.
+### Bộ chỉ số đánh giá thành công (SLIs / SLOs)
 
----
+- Thời gian gọi API thành công đầu tiên (TTFC): `< 5 phút` từ lúc clone repo nhờ chạy Docker bằng một lệnh và tài khoản seed sẵn.
+- Độ nhất quán hợp đồng: `0` lỗi lint trên OpenAPI, `21/21` operations khớp mã nguồn và ví dụ thực tế.
+- Độ trễ và tính sẵn sàng: `GET /health` đạt `99,5%+` uptime trong giờ vận hành; suy luận AI TF-IDF runtime `< 20 ms` (p95) trên danh mục MVP; tỷ lệ lỗi server `5xx < 0,1%`.
 
-## 2. Quickstart 5 phút (Chạy thử từ con số 0)
+## 2. Chạy thử nhanh trong 5 phút
 
-### Bước 1: Khởi động Backend & Database bằng Docker
+### Bước 1: Khởi động backend và database bằng Docker
+
 ```sh
 cp .env.example .env
 docker compose up -d --build
 curl -i http://localhost:5000/api/v1/health
 ```
 
-### Bước 2: Đăng nhập lấy JWT Bearer Token
-Dùng tài khoản seed sẵn `minh.nguyen@example.com` / `UserDemo123!` (hoặc tự tạo mới qua `POST /api/v1/auth/register`):
+### Bước 2: Đăng nhập lấy JWT Bearer token
+
+Sử dụng tài khoản seed sẵn `minh.nguyen@example.com` / `UserDemo123!` hoặc tạo mới qua `POST /api/v1/auth/register`:
+
 ```sh
 curl -s -X POST http://localhost:5000/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"minh.nguyen@example.com","password":"UserDemo123!"}'
 ```
-Phản hồi `200 OK` trả về `accessToken`, `expiresIn` (`3600s`), `tokenType: "Bearer"` và `user`. Mọi request tới `/api/v1/me/*` hoặc `/api/v1/movies` (với quyền `admin`) đính kèm header:
+
+Response `200 OK` trả về `accessToken`, `expiresIn` (`3600s`), `tokenType: "Bearer"` và `user`. Mọi request tới `/api/v1/me/*` hoặc `/api/v1/movies` (với quyền `admin`) cần đính kèm header:
+
 ```http
 Authorization: Bearer <ACCESS_TOKEN>
 ```
 
----
-
-## 3. Ví dụ Request / Response Tiêu biểu (Thành công & Lỗi)
+## 3. Ví dụ request và response tiêu biểu
 
 ### A. Tìm kiếm phim công khai (`GET /api/v1/movies?q=Sintel&limit=1`)
+
 ```json
 {
   "items": [
@@ -67,14 +68,17 @@ Authorization: Bearer <ACCESS_TOKEN>
 }
 ```
 
-### B. Streaming Video chuẩn HTTP Byte-Range (`206 Partial Content`)
+### B. Streaming video chuẩn HTTP byte-range (`206 Partial Content`)
+
 ```sh
 curl -i -H "Range: bytes=0-1023" http://localhost:5000/media/sintel-sample.mp4
 # HTTP/1.1 206 Partial Content | Accept-Ranges: bytes | Content-Range: bytes 0-1023/4104
 ```
 
-### C. Định dạng Lỗi Thống nhất RFC 7807 (`application/problem+json`)
-Mọi lỗi (`400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`) trả chung một cấu trúc kèm `traceId` trùng với log server:
+### C. Định dạng lỗi thống nhất RFC 7807 (`application/problem+json`)
+
+Mọi mã lỗi (`400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`) đều dùng chung một cấu trúc kèm `traceId` trùng với log server:
+
 ```json
 {
   "type": "https://mnp.local/errors/validation",
@@ -88,11 +92,9 @@ Mọi lỗi (`400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`) trả chung
 }
 ```
 
----
+## 4. Luồng tích hợp end-to-end cho consumer
 
-## 4. Workflow Tích hợp Đầu-Cuối cho Consumer (End-to-End Flow)
-
-Một ứng dụng mới tích hợp gợi ý phim cá nhân hóa đi qua **5 bước chuẩn**:
+Một ứng dụng mới tích hợp gợi ý phim cá nhân hóa thực hiện 5 bước sau:
 
 ```sh
 BASE="http://localhost:5000/api/v1"
@@ -120,13 +122,11 @@ curl -s "$BASE/me/recommendations?limit=5" -H "Authorization: Bearer $TOKEN"
 curl -s "$BASE/movies/$MOVIE_ID"
 ```
 
-*(Xem toàn bộ mẫu response lưu sẵn tại [`docs/demo/responses/`](../demo/responses/) và collection tự động 23 requests tại [`tests/postman/mnp-week13-qa.postman_collection.json`](../../tests/postman/mnp-week13-qa.postman_collection.json)).*
+Các mẫu response lưu sẵn nằm tại [`docs/demo/responses/`](../demo/responses/) và collection tự động 23 requests nằm tại [`tests/postman/mnp-week13-qa.postman_collection.json`](../../tests/postman/mnp-week13-qa.postman_collection.json).
 
----
+## 5. Đề xuất phát triển tiếp theo và mô hình cung cấp dịch vụ
 
-## 5. Đề xuất Phát triển Tiếp theo & Mô hình Cung cấp Dịch vụ (Public API Model)
-
-1. **Mô hình cung cấp dịch vụ theo gói (Tiered Access):**
-   - **Free / Community Tier:** Truy cập danh mục công khai (`GET /movies`, `/genres`, `/similar`), giới hạn `60 req/phút/IP`.
-   - **Partner Pro Tier (API Key + OAuth2/JWT):** Truy cập `/me/recommendations` không giới hạn theo user, webhook khi Admin xuất bản phim mới hoặc công bố bản nâng cấp `v2`, kèm SLA phản hồi `p95 < 50 ms`.
-2. **Định hướng kỹ thuật hậu Tuần 15:** Chuyển sang **API v2 chính thức** (cursor pagination trên keyset DB), tách Redis cache cho Rate Limiting & Vector Index (`pgvector`), bổ sung Refresh Token rotation và chuyển mã HLS qua CDN cho nhiều độ phân giải.
+1. Mô hình cung cấp dịch vụ theo gói (tiered access):
+   - Free / Community Tier: truy cập danh mục công khai (`GET /movies`, `/genres`, `/similar`), giới hạn `60 req/phút/IP`.
+   - Partner Pro Tier (API Key + OAuth2/JWT): truy cập `/me/recommendations` không giới hạn theo user, nhận webhook khi Admin xuất bản phim mới hoặc công bố bản nâng cấp `v2`, kèm SLA phản hồi `p95 < 50 ms`.
+2. Định hướng kỹ thuật sau Tuần 15: chuyển sang API v2 chính thức (cursor pagination trên keyset DB), tách Redis cache cho Rate Limiting và Vector Index (`pgvector`), bổ sung Refresh Token rotation và chuyển mã HLS qua CDN cho nhiều độ phân giải.

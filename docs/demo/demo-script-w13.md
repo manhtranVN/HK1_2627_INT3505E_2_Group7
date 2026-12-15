@@ -1,8 +1,6 @@
-# Demo Backend và PostgreSQL thật — Tuần 13
+# Kịch bản demo backend và PostgreSQL thật (Tuần 13)
 
-> **Mục tiêu:** Trình diễn luồng nghiệp vụ đầu cuối chạy trực tiếp trên Docker Compose, Flask REST API, PostgreSQL 15 và Swagger UI thật, không dùng mock JSON dựng sẵn.
-
----
+Mục tiêu: trình diễn luồng nghiệp vụ đầu cuối chạy trực tiếp trên Docker Compose, Flask REST API, PostgreSQL 15 và Swagger UI thật, không dùng mock JSON dựng sẵn.
 
 ## 1. Khởi động hệ thống bằng một lệnh
 
@@ -19,17 +17,15 @@ Mở giao diện Swagger UI trỏ vào backend thật tại:
 * `http://localhost:5000/docs`
 * Hoặc `http://localhost:8080`
 
-Kiểm tra nhanh toàn bộ endpoint lõi đang hoạt động với PostgreSQL thật:
+Kiểm tra nhanh các endpoint lõi đang hoạt động với PostgreSQL thật:
 
 ```sh
 python3 backend/scripts/verify_w13_demo.py | tee docs/evidence/w13-docker-demo-check.txt
 ```
 
----
+## 2. Kịch bản demo từng bước
 
-## 2. Kịch bản Demo bắt buộc theo từng bước
-
-### Đầu tiên: Kiểm tra trạng thái sống và kết nối PostgreSQL thật
+### Kiểm tra trạng thái dịch vụ và kết nối PostgreSQL thật
 
 ```sh
 curl -i http://localhost:5000/api/v1/health
@@ -37,7 +33,7 @@ curl -i http://localhost:5000/api/v1/health
 
 Kết quả mong đợi: mã `200 OK`, JSON chứa `"status": "ok"` và `"database": "ok"`.
 
-### Bước 1: Tạo hoặc đăng nhập người dùng thật trong PostgreSQL để nhận JWT
+### Bước 1: Tạo hoặc đăng nhập người dùng trong PostgreSQL để lấy JWT
 
 Đăng ký tài khoản mới:
 
@@ -79,7 +75,7 @@ curl -i -H "Range: bytes=0-1023" http://localhost:5000/media/sintel-sample.mp4
 
 Kết quả mong đợi: mã `206 Partial Content`, header `Content-Range: bytes 0-1023/...`, header `Accept-Ranges: bytes` và `Content-Length: 1024`.
 
-### Bước 3: Ghi tương tác vào PostgreSQL thật và chứng minh Idempotency
+### Bước 3: Ghi tương tác vào PostgreSQL thật và chứng minh idempotency
 
 Thêm phim vào danh sách yêu thích:
 
@@ -88,7 +84,7 @@ curl -i -X PUT "http://localhost:5000/api/v1/me/favorites/<MOVIE_ID>" \
   -H "Authorization: Bearer <TOKEN>"
 ```
 
-Gọi lặp lại lệnh `PUT /api/v1/me/favorites/<MOVIE_ID>` lần thứ hai để chứng minh server trả `200 OK` và giữ nguyên một bản ghi duy nhất trong cơ sở dữ liệu.
+Gọi lặp lại lệnh `PUT /api/v1/me/favorites/<MOVIE_ID>` lần thứ hai để chứng minh server trả `200 OK` và chỉ giữ lại một bản ghi trong cơ sở dữ liệu.
 
 Gửi đánh giá điểm cho phim:
 
@@ -99,7 +95,7 @@ curl -i -X PUT "http://localhost:5000/api/v1/me/ratings/<MOVIE_ID>" \
   -d '{"score": 4.5}'
 ```
 
-Kiểm tra lại danh sách yêu thích và chi tiết phim để xác nhận dữ liệu đã biến đổi trong PostgreSQL:
+Kiểm tra lại danh sách yêu thích và chi tiết phim để xác nhận dữ liệu đã cập nhật trong PostgreSQL:
 
 ```sh
 curl -i "http://localhost:5000/api/v1/me/favorites" \
@@ -114,7 +110,7 @@ curl -i "http://localhost:5000/api/v1/me/recommendations?limit=5" \
   -H "Authorization: Bearer <TOKEN>"
 ```
 
-### Bước 5: Trình diễn các ca lỗi chuẩn RFC 7807
+### Bước 5: Trình diễn các trường hợp lỗi chuẩn RFC 7807
 
 1. Lỗi `401 Unauthorized` do thiếu JWT token:
 
@@ -131,7 +127,7 @@ curl -i -X POST http://localhost:5000/api/v1/movies \
   -d '{"title":"Blocked Movie","slug":"blocked-movie-2026","overview":"Test RBAC 403","releaseYear":2026,"durationMinutes":10,"posterUrl":"https://cdn.mnp.local/posters/test.jpg","director":"Tester","genreIds":[]}'
 ```
 
-3. Lỗi `422 Unprocessable Entity` khi gửi `score=4.7` không chia hết cho `0.5`:
+3. Lỗi `422 Unprocessable Entity` khi gửi `score=4.7` không chia hết cho 0,5:
 
 ```sh
 curl -i -X PUT "http://localhost:5000/api/v1/me/ratings/<MOVIE_ID>" \

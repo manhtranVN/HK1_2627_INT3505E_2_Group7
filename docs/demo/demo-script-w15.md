@@ -1,6 +1,6 @@
 # Kịch bản demo bảo vệ Tuần 15
 
-Buổi bảo vệ diễn ra trong 10 phút cho dự án MNP, Movie Navigator Promax, trên bản phát hành `v1.0.0`. Nội dung tập trung vào bằng chứng kiểm thử tự động, đo hiệu năng trước và sau tối ưu, kiểm chứng bảo mật live và thay đổi hợp đồng API từ v1 sang v2, không trình diễn lại luồng UI cơ bản của Tuần 14.
+Buổi bảo vệ diễn ra trong 10 phút cho dự án MNP (Movie Navigator Promax) trên bản phát hành `v1.0.0`. Nội dung tập trung vào bằng chứng kiểm thử tự động, đo hiệu năng trước và sau tối ưu, kiểm chứng bảo mật live và thay đổi hợp đồng API từ v1 sang v2, không trình diễn lại luồng UI cơ bản của Tuần 14.
 
 ## Chuẩn bị môi trường trước giờ bảo vệ
 
@@ -15,14 +15,14 @@ docker compose ps
 
 Các dịch vụ và tài khoản mẫu sẵn có sau khi `seed.py` chạy xong:
 
-* Frontend React Web và Admin UI tại `http://localhost:3000`
-* Backend API phục vụ `/api/v1`, `/api/v2` và `/media/*` tại `http://localhost:5000`
-* Swagger UI tích hợp Flask tại `http://localhost:5000/docs`
-* Tài khoản mẫu: `admin@mnp.local` / `AdminDemo123!`, `minh.nguyen@example.com` / `UserDemo123!`, `lan.tran@example.com` / `UserDemo123!`
+- Frontend React Web và Admin UI tại `http://localhost:3000`
+- Backend API phục vụ `/api/v1`, `/api/v2` và `/media/*` tại `http://localhost:5000`
+- Swagger UI tích hợp Flask tại `http://localhost:5000/docs`
+- Tài khoản mẫu: `admin@mnp.local` / `AdminDemo123!`, `minh.nguyen@example.com` / `UserDemo123!`, `lan.tran@example.com` / `UserDemo123!`
 
 ## Phần 1: Luồng nghiệp vụ ngắn
 
-Phần này chạy khoảng 1.5 phút để chứng minh toàn bộ stack đang hoạt động với PostgreSQL 15.
+Phần này chạy khoảng 1,5 phút để chứng minh toàn bộ stack đang hoạt động với PostgreSQL 15.
 
 1. Mở `http://localhost:3000`, lọc và mở chi tiết phim `Sintel`.
 2. Xác nhận stream video hoạt động với `206 Partial Content`:
@@ -63,7 +63,7 @@ npx --yes newman run tests/postman/mnp-week13-qa.postman_collection.json \
 
 ## Phần 3: Đo hiệu năng trước và sau tối ưu
 
-Phần này trình bày khoảng 2 phút, chứng minh nút thắt cổ chai khi `RecommendationService` tái fit `TfidfVectorizer` trên từng request và hiệu quả của In-Memory Versioned TF-IDF Cache.
+Phần này trình bày khoảng 2 phút, chứng minh điểm nghẽn khi `RecommendationService` tái fit `TfidfVectorizer` trên từng request và hiệu quả của In-Memory Versioned TF-IDF Cache.
 
 1. Giới thiệu kịch bản tải tái hiện được trong `tests/perf/load_test.py` ở các mức 1, 10, 25 và 50 concurrent users trong 30 giây theo workload mix 6 nhóm gồm `catalog_list` 25%, `catalog_detail` 20%, `similar_movies` 20%, `personal_recommendations` 15%, `watch_progress` 10% và `media_range_206` 10%.
 2. Chạy một lượt đo nhanh trực tiếp vào Docker backend:
@@ -72,12 +72,12 @@ Phần này trình bày khoảng 2 phút, chứng minh nút thắt cổ chai khi
 python3 tests/perf/load_test.py --base-url http://localhost:5000 --users 10 --duration 15 --warmup 2 --label live-demo
 ```
 
-3. Mở [`docs/evidence/w15-performance-evidence.md`](../evidence/w15-performance-evidence.md) để đối chiếu bảng Before vs After trên 100 phim với 19.851 request đạt 0.00% lỗi: tại 10 VUs, thông lượng tăng 75.1% từ 74.30 lên 130.09 RPS và p95 nhóm AI giảm 77.8% từ 387.74 xuống 86.09 ms; tại 50 VUs, thông lượng tăng 76.4% từ 67.53 lên 119.10 RPS và p95 nhóm AI giảm 49.1% từ 1592.51 xuống 810.74 ms.
+3. Mở [`docs/evidence/w15-performance-evidence.md`](../evidence/w15-performance-evidence.md) để đối chiếu bảng Before vs After trên 100 phim với 19.851 request đạt 0,00% lỗi: tại 10 VUs, thông lượng tăng 75,1% từ 74,30 lên 130,09 RPS và p95 nhóm AI giảm 77,8% từ 387,74 xuống 86,09 ms; tại 50 VUs, thông lượng tăng 76,4% từ 67,53 lên 119,10 RPS và p95 nhóm AI giảm 49,1% từ 1.592,51 xuống 810,74 ms.
 4. Giải thích cơ chế tự hủy cache 3 lớp khi Admin thêm, sửa hoặc xóa phim và thể loại, kèm chữ ký DB đa worker và TTL 300 giây.
 
 ## Phần 4: Kiểm chứng bảo mật trực tiếp
 
-Phần này thực hiện khoảng 2.5 phút để kích hoạt trực tiếp giới hạn tần suất mặc định 10 request mỗi 60 giây trên `/api/v1/auth/login`, kiểm tra header bảo mật và truy vết log.
+Phần này thực hiện khoảng 2,5 phút để kích hoạt trực tiếp giới hạn tần suất mặc định 10 request mỗi 60 giây trên `/api/v1/auth/login`, kiểm tra header bảo mật và truy vết log.
 
 1. Gửi 25 request liên tiếp tới `/api/v1/auth/login` để kích hoạt mã 429 trên cả 2 worker Gunicorn do bộ đếm lưu in-memory 10 request mỗi worker:
 
@@ -91,7 +91,7 @@ done
 ```
 
 2. Gửi thêm một request với cờ `-i` để kiểm tra `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, body RFC 7807 mã 429 với `errorCode: RATE_LIMIT_EXCEEDED`, cùng các header bảo mật `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` và `Cache-Control: no-store`.
-3. Kiểm chứng Anti-IDOR, RBAC và path traversal: token giả hoặc hết hạn trả 401, user thường gọi `POST /api/v1/movies` hoặc vào `/admin` trả 403, truy cập phim `hidden` hoặc đường dẫn `/media/..` trả 404.
+3. Kiểm chứng Anti-IDOR, RBAC và path traversal: token giả hoặc hết hạn trả `401`, user thường gọi `POST /api/v1/movies` hoặc vào `/admin` trả `403`, truy cập phim `hidden` hoặc đường dẫn `/media/..` trả `404`.
 4. Xem log backend để đối chiếu `traceId` và xác nhận mật khẩu, JWT cùng header `Authorization` đã bị che:
 
 ```sh

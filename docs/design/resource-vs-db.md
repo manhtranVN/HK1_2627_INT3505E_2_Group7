@@ -1,37 +1,35 @@
-# Resource Model và Database Schema
+# Resource Model và database schema
 
 [Resource Model](resource-model.drawio) mô tả tài nguyên và JSON phía consumer; [ERD](erd.drawio) mô tả lưu trữ, khóa và quan hệ. [OpenAPI](../../openapi/openapi.yaml) là hợp đồng HTTP; tên trường JSON theo core dùng camelCase, cột PostgreSQL dùng snake_case.
 
 Resource Model giữ hai trang: **01 - Resource URI Hierarchy** và **02 - API Representations**. Trang 01 nối theo phân cấp URL, không phải trình tự gọi API. Trang 02 dùng nét liền cho object/array nhúng, nét đứt cho UUID reference hoặc ngữ cảnh chủ sở hữu. Các khối AI được đánh dấu dự kiến tách mô-đun riêng sau contract nền tảng.
 
-ERD giữ bố cục gọn, 8 bảng và 10 FK; PK vàng, FK xanh, PK/FK tím. Khóa chính ghép bảo đảm duy nhất theo cặp ở bảng nối/tương tác. Có bổ sung trường lưu trữ cần cho Catalog core, không thêm bảng mới.
+ERD giữ bố cục gọn, 8 bảng và 10 FK; PK vàng, FK xanh, PK/FK tím. Khóa chính ghép chống trùng lặp theo cặp ở bảng nối và bảng tương tác. Có bổ sung trường lưu trữ cần cho Catalog core, không thêm bảng mới.
 
 | Nghiệp vụ | Lưu trữ DB | JSON API |
 |---|---|---|
-| Tài khoản | users.password_hash | UserProfile ẩn hash; password chỉ nằm trong request |
-| Phim và thể loại | movies + movie_genres + genres | MovieSummary nhúng genres[] gồm id, name, slug; không lộ bảng nối |
-| Video | movies.video_path | hasVideo và streamUrl theo core; không lộ storage key |
-| Tên trường | movie_id, created_at, updated_at | movieId, createdAt, updatedAt |
-| Yêu thích | favorites PK (user_id, movie_id) | User lấy từ JWT sub, Favorite nhúng MovieSummary |
-| Rating | ratings.score numeric(2,1), CHECK 1..5 bước 0.5 | Rating.score; averageRating và ratingCount là tổng hợp |
-| Thời lượng | duration_seconds nguyên dương | Catalog durationMinutes = ceil(duration_seconds / 60) |
-| Tiến độ | watch_progress.position_seconds | positionSeconds, completed; kiểm cận trên bằng giây |
-| Hiển thị phim | movies.is_published | status published/hidden |
-| Ngày phát hành | movies.release_date | releaseYear lấy phần năm; phim published phải có năm hợp lệ |
-| Chọn thể loại | user_genre_preferences nhiều dòng | genreIds[] thay toàn bộ tập; GET nhúng thêm genres[] |
-| AI | Không có bảng recommendations trong ERD | Ngữ cảnh dự kiến trên sơ đồ, bổ sung ở nhánh AI Recommendations |
+| Tài khoản | `users.password_hash` | `UserProfile` ẩn hash; `password` chỉ nằm trong request |
+| Phim và thể loại | `movies` + `movie_genres` + `genres` | `MovieSummary` nhúng `genres[]` gồm `id`, `name`, `slug`; không lộ bảng nối |
+| Video | `movies.video_path` | `hasVideo` và `streamUrl` theo core; không lộ storage key |
+| Tên trường | `movie_id`, `created_at`, `updated_at` | `movieId`, `createdAt`, `updatedAt` |
+| Yêu thích | `favorites` PK `(user_id, movie_id)` | User lấy từ JWT `sub`, `Favorite` nhúng `MovieSummary` |
+| Rating | `ratings.score` (`numeric(2,1)`, `CHECK 1..5`, bước 0,5) | `Rating.score`; `averageRating` và `ratingCount` là giá trị tổng hợp |
+| Thời lượng | `duration_seconds` nguyên dương | Catalog `durationMinutes = ceil(duration_seconds / 60)` |
+| Tiến độ | `watch_progress.position_seconds` | `positionSeconds`, `completed`; kiểm tra cận trên bằng giây |
+| Hiển thị phim | `movies.is_published` | `status` nhận `published` hoặc `hidden` |
+| Ngày phát hành | `movies.release_date` | `releaseYear` lấy phần năm; phim `published` phải có năm hợp lệ |
+| Chọn thể loại | `user_genre_preferences` nhiều dòng | `genreIds[]` thay toàn bộ tập; `GET` nhúng thêm `genres[]` |
+| AI | Không có bảng `recommendations` trong ERD | Ngữ cảnh dự kiến trên sơ đồ, bổ sung ở nhánh AI Recommendations |
 
-MovieSummary có genres[] nhúng là ví dụ API khác DB: consumer không cần biết movie_genres hoặc thực hiện JOIN. Thuộc tính slug được lưu riêng, không dùng thay UUID định danh tài nguyên. director/cast phục vụ MovieDetail được lưu trong movies.
+`MovieSummary` có `genres[]` nhúng là ví dụ API khác DB: consumer không cần biết `movie_genres` hay thực hiện JOIN. Thuộc tính `slug` được lưu riêng, không dùng thay UUID định danh tài nguyên. `director` và `cast` phục vụ `MovieDetail` được lưu trong `movies`.
 
-## Giải thích khi bảo vệ
+## Giải thích thiết kế khi bảo vệ
 
-- Không tạo endpoint CRUD chỉ vì có một bảng; thiết kế resource theo nhu cầu consumer.
-- PK ghép chặn bản ghi trùng. PUT biểu đạt trạng thái mong muốn; service và transaction phải thực thi idempotency thực tế.
-- Schema kiểm được positionSeconds nguyên >=0; service phải đọc thời lượng để kiểm cận trên. durationMinutes của API phải đổi sang giây trước khi so.
-- watch_progress chỉ giữ trạng thái hiện tại; lịch sử sự kiện xem là mở rộng riêng, chưa thêm vào ERD 8 bảng.
-- DTO che tên cột và storage key, cho phép đổi cách lưu trữ mà giữ hợp đồng API.
-
-Các quyết định kỹ thuật và kịch bản bàn giao được lưu tại [tài liệu bàn giao Tuần 12](../handoff/qphong-week12.md).
+- Không tạo endpoint CRUD chỉ vì có một bảng; thiết kế resource bám theo nhu cầu consumer.
+- PK ghép chặn bản ghi trùng. `PUT` biểu đạt trạng thái mong muốn; tầng service và transaction thực thi idempotency thực tế.
+- Schema kiểm tra `positionSeconds` nguyên `>= 0`; tầng service đọc thời lượng để kiểm tra cận trên và đổi `durationMinutes` sang giây trước khi so sánh.
+- `watch_progress` chỉ giữ trạng thái hiện tại; lịch sử sự kiện xem là phần mở rộng riêng, chưa thêm vào ERD 8 bảng.
+- DTO ẩn tên cột và storage key, cho phép thay đổi cách lưu trữ mà vẫn giữ nguyên hợp đồng API.
 
 <!-- BEGIN GENERATED DATA -->
 
