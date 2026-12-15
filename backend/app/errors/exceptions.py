@@ -15,6 +15,7 @@ class ProblemDetailsError(Exception):
     detail: str
     error_slug: str
     errors: list[dict[str, str]] = field(default_factory=list)
+    headers: dict[str, str] = field(default_factory=dict)
 
     def __str__(self) -> str:
         return f"[{self.status} {self.error_code}] {self.detail}"
@@ -100,6 +101,25 @@ def conflict(detail: str, error_code: str = "CONFLICT") -> ProblemDetailsError:
         title="Conflict",
         detail=detail,
         error_slug="conflict",
+    )
+
+
+def rate_limit_exceeded(
+    detail: str | None = None,
+    *,
+    retry_after: int = 60,
+    headers: dict[str, str] | None = None,
+) -> ProblemDetailsError:
+    merged_headers = dict(headers or {})
+    merged_headers.setdefault("Retry-After", str(max(1, int(retry_after))))
+    return ProblemDetailsError(
+        status=429,
+        error_code="RATE_LIMIT_EXCEEDED",
+        title="Too Many Requests",
+        detail=detail
+        or f"Quá nhiều yêu cầu xác thực từ địa chỉ IP này. Vui lòng thử lại sau {max(1, int(retry_after))} giây.",
+        error_slug="rate-limit-exceeded",
+        headers=merged_headers,
     )
 
 
