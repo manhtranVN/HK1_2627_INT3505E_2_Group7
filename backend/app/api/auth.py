@@ -7,12 +7,14 @@ from flask import Blueprint, g, jsonify
 from app.schemas.auth_schema import validate_login_payload, validate_register_payload
 from app.schemas.validators import parse_json_object
 from app.security.decorators import jwt_required
+from app.security.rate_limit import rate_limit_auth
 from app.services.auth_service import AuthService
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 
 @auth_bp.post("/register")
+@rate_limit_auth("auth:register")
 def register_user():
     payload = parse_json_object()
     data = validate_register_payload(payload)
@@ -24,6 +26,7 @@ def register_user():
 
 
 @auth_bp.post("/login")
+@rate_limit_auth("auth:login")
 def login_user():
     payload = parse_json_object()
     data = validate_login_payload(payload)

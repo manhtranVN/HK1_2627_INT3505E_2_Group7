@@ -10,8 +10,10 @@ info:
     - **v0.2 (Core Auth & Catalog - Mạnh / TV1):** Bổ sung đầy đủ endpoints **System**, **Auth** và **Catalog / Admin** (`Movies`, `Genres`).
     - **v1.0 (Bản tích hợp Tuần 13):** Tích hợp đủ 21 operations gồm `/me/*` (QPhong / TV2) và gợi ý AI `/me/recommendations`, `/movies/{movieId}/similar` (Nguyên / TV4), đồng bộ với Flask + PostgreSQL backend.
 
-    ### Quy ước & Phạm vi MVP
-    - **URI Versioning:** Mọi endpoint đặt dưới tiền tố `/api/v1`.
+    ### Quy ước, Vòng đời & Quickstart
+    - **URI Versioning:** Toàn bộ endpoint chính đặt dưới `/api/v1`; bản xem trước `/api/v2/movies` xem tại [`openapi/openapi-v2-preview.yaml`](./openapi-v2-preview.yaml).
+    - **Deprecation Notice (RFC 8594):** `GET /api/v1/movies` và `GET /api/v1/movies/{movieId}` phát kèm `Deprecation: true`, `Sunset` và `Link: </api/v2/...>; rel="successor-version"`.
+    - **Quickstart & DX:** Xem hướng dẫn tích hợp 5 phút tại [`docs/api/developer-experience-guide.md`](../docs/api/developer-experience-guide.md) và lộ trình `v1 -> v2` tại [`docs/lifecycle/api-lifecycle-and-migration.md`](../docs/lifecycle/api-lifecycle-and-migration.md).
     - **Định danh tài nguyên:** Dùng UUID v4 do server sinh ra, tách biệt hoàn toàn với khóa nghiệp vụ (`email`, `slug`, `tmdbId`).
     - **Xác thực & Phân quyền:** Tách rõ xác thực (JWT Bearer token) khỏi phân quyền (RBAC 3 vai trò: `Guest`, `user`, `admin` và kiểm quyền sở hữu từng bản ghi trên `/me/*`).
     - **Phạm vi video MVP:** Chỉ phục vụ phát trực tiếp 2-3 video mẫu hợp lệ (`streamUrl`), không chuyển mã video tự động theo độ phân giải.
@@ -192,7 +194,23 @@ paths:
         - $ref: '#/components/parameters/IncludeHiddenParam'
       responses:
         '200':
-          description: Danh sách phim phân trang thành công
+          description: Danh sách phim phân trang thành công (kèm header thông báo vòng đời v2)
+          headers:
+            Deprecation:
+              description: Đánh dấu endpoint v1 đang ở giai đoạn song song trước nâng cấp v2 (RFC 8594)
+              schema:
+                type: string
+                example: 'true'
+            Sunset:
+              description: Thời điểm dự kiến ngừng phục vụ v1 (HTTP-date)
+              schema:
+                type: string
+                example: Wed, 30 Jun 2027 23:59:59 GMT
+            Link:
+              description: Đường dẫn tới phiên bản kế nhiệm v2
+              schema:
+                type: string
+                example: </api/v2/movies>; rel="successor-version"
           content:
             application/json:
               schema:
@@ -283,7 +301,20 @@ paths:
         - $ref: '#/components/parameters/IncludeHiddenParam'
       responses:
         '200':
-          description: Thông tin chi tiết phim
+          description: Thông tin chi tiết phim (kèm header thông báo vòng đời v2)
+          headers:
+            Deprecation:
+              schema:
+                type: string
+                example: 'true'
+            Sunset:
+              schema:
+                type: string
+                example: Wed, 30 Jun 2027 23:59:59 GMT
+            Link:
+              schema:
+                type: string
+                example: </api/v2/movies/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d>; rel="successor-version"
           content:
             application/json:
               schema:

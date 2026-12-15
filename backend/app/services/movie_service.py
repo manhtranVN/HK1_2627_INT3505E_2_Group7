@@ -15,6 +15,7 @@ from app.schemas.movie_schema import (
     serialize_movie_page,
     serialize_movie_summary,
 )
+from app.services.recommendation_service import RecommendationService
 
 
 def _resolve_genres(genre_ids: list[uuid.UUID]) -> list[Genre]:
@@ -76,6 +77,7 @@ class MovieService:
         genres = _resolve_genres(fields["genre_ids"])
         movie = MovieRepository.create(fields, genres)
         db.session.commit()
+        RecommendationService.invalidate_cache("movie_created")
         return serialize_movie_detail(movie, avg_rating=0.0, rating_count=0)
 
     @staticmethod
@@ -128,6 +130,7 @@ class MovieService:
 
         movie.updated_at = datetime.now(timezone.utc)
         db.session.commit()
+        RecommendationService.invalidate_cache("movie_updated")
         avg_rating, rating_count = MovieRepository.get_rating_stats(movie.id)
         return serialize_movie_detail(movie, avg_rating=avg_rating, rating_count=rating_count)
 
@@ -140,3 +143,4 @@ class MovieService:
         movie.is_published = False
         movie.updated_at = datetime.now(timezone.utc)
         db.session.commit()
+        RecommendationService.invalidate_cache("movie_deleted")

@@ -1,0 +1,230 @@
+openapi: 3.0.3
+info:
+  title: MNP - Movie Navigator Promax API v2 (Lifecycle Preview)
+  version: 2.0.0-preview
+  description: |
+    Đặc tả phiên bản `/api/v2` cho kịch bản nâng cấp vòng đời `v1 -> v2` (Tuần 15).
+    Thay đổi cấu trúc có kiểm soát (breaking changes so với v1):
+    - Thay `meta` (page-based) bằng `pagination` (cursor-based: `cursor`, `nextCursor`, `hasMore`).
+    - Gom `averageRating` và `ratingCount` thành object lồng `rating: { average, count }`.
+    - Gom `streamUrl` và `hasVideo` trên chi tiết phim thành object `playback: { streamUrl, hasVideo, rangeSupported }`.
+servers:
+  - url: http://localhost:5000/api/v2
+    description: Local Flask development server (v2)
+paths:
+  /movies:
+    get:
+      operationId: listMoviesV2
+      summary: Tra cứu danh mục phim theo cursor pagination (v2)
+      tags:
+        - MoviesV2
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - name: cursor
+          in: query
+          description: Con trỏ trang tiếp theo (>= 1)
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: genre
+          in: query
+          schema:
+            type: string
+        - name: year
+          in: query
+          schema:
+            type: integer
+        - name: includeHidden
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Danh sách phim v2 kèm cursor pagination
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovieV2PageResponse'
+        '400':
+          $ref: '#/components/responses/ProblemError'
+        '422':
+          $ref: '#/components/responses/ProblemError'
+  /movies/{movieId}:
+    get:
+      operationId: getMovieByIdV2
+      summary: Xem chi tiết phim theo hợp đồng v2 (object playback & rating)
+      tags:
+        - MoviesV2
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - name: movieId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: includeHidden
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Chi tiết phim v2
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovieV2Detail'
+        '400':
+          $ref: '#/components/responses/ProblemError'
+        '404':
+          $ref: '#/components/responses/ProblemError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    ProblemError:
+      description: Lỗi chuẩn RFC 7807
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+  schemas:
+    ProblemDetails:
+      type: object
+      required: [type, title, status, detail, instance, traceId, errorCode]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        traceId:
+          type: string
+          format: uuid
+        errorCode:
+          type: string
+    MovieV2Rating:
+      type: object
+      required: [average, count]
+      properties:
+        average:
+          type: number
+          format: float
+        count:
+          type: integer
+    MovieV2Playback:
+      type: object
+      required: [hasVideo, rangeSupported]
+      properties:
+        hasVideo:
+          type: boolean
+        rangeSupported:
+          type: boolean
+        streamUrl:
+          type: string
+          format: uri
+    MovieV2Summary:
+      type: object
+      required: [id, title, slug, releaseYear, durationMinutes, posterUrl, genres, rating, playback, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        slug:
+          type: string
+        releaseYear:
+          type: integer
+        durationMinutes:
+          type: integer
+        posterUrl:
+          type: string
+        genres:
+          type: array
+          items:
+            type: object
+        rating:
+          $ref: '#/components/schemas/MovieV2Rating'
+        playback:
+          $ref: '#/components/schemas/MovieV2Playback'
+        status:
+          type: string
+          enum: [published, hidden]
+    MovieV2Detail:
+      allOf:
+        - $ref: '#/components/schemas/MovieV2Summary'
+        - type: object
+          required: [apiVersion, overview, director, cast, playback, createdAt, updatedAt]
+          properties:
+            apiVersion:
+              type: string
+              example: '2.0.0'
+            overview:
+              type: string
+            director:
+              type: string
+            cast:
+              type: array
+              items:
+                type: string
+            playback:
+              $ref: '#/components/schemas/MovieV2Playback'
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+    MovieV2PageResponse:
+      type: object
+      required: [apiVersion, items, pagination]
+      properties:
+        apiVersion:
+          type: string
+          example: '2.0.0'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovieV2Summary'
+        pagination:
+          type: object
+          required: [cursor, limit, nextCursor, hasMore, totalItems]
+          properties:
+            cursor:
+              type: string
+            limit:
+              type: integer
+            nextCursor:
+              type: string
+              nullable: true
+            hasMore:
+              type: boolean
+            totalItems:
+              type: integer
