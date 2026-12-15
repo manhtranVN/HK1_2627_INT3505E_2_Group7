@@ -3,20 +3,20 @@ info:
   title: MNP - Movie Navigator Promax API
   version: 1.0.0
   description: |
-    RESTful API contract cho nền tảng xem phim online **MNP - Movie Navigator Promax** (Đồ án INT3505E - Nhóm 7).
+    Đặc tả RESTful API cho nền tảng xem phim trực tuyến **MNP - Movie Navigator Promax** (Đồ án INT3505E - Nhóm 7).
 
-    ### Phiên bản đặc tả
-    - **v0.1 (Core Foundation):** Chuẩn `/api/v1`, UUID v4, lỗi RFC 7807 (`application/problem+json`), phân trang `PageMeta` và `bearerAuth` (JWT).
-    - **v0.2 (Core Auth & Catalog - Mạnh / TV1):** Bổ sung đầy đủ endpoints **System**, **Auth** và **Catalog / Admin** (`Movies`, `Genres`).
-    - **v1.0 (Bản tích hợp Tuần 13):** Tích hợp đủ 21 operations gồm `/me/*` (QPhong / TV2) và gợi ý AI `/me/recommendations`, `/movies/{movieId}/similar` (Nguyên / TV4), đồng bộ với Flask + PostgreSQL backend.
+    ### Lịch sử phiên bản đặc tả
+    - **v0.1 (Nền tảng lõi):** Chuẩn `/api/v1`, UUID v4, lỗi RFC 7807 (`application/problem+json`), phân trang `PageMeta` và xác thực `bearerAuth` (JWT).
+    - **v0.2 (Xác thực và danh mục lõi):** Bổ sung đầy đủ nhóm endpoint **System**, **Auth**, **Movies** và **Genres** (kèm quyền quản trị).
+    - **v1.0 (Bản tích hợp đầy đủ):** Tích hợp đủ 21 thao tác gồm nhóm tương tác cá nhân `/me/*` và gợi ý nội dung (`/me/recommendations`, `/movies/{movieId}/similar`), đồng bộ với backend Flask và PostgreSQL.
 
-    ### Quy ước, Vòng đời & Quickstart
-    - **URI Versioning:** Toàn bộ endpoint chính đặt dưới `/api/v1`; bản xem trước `/api/v2/movies` xem tại [`openapi/openapi-v2-preview.yaml`](./openapi-v2-preview.yaml).
-    - **Deprecation Notice (RFC 8594):** `GET /api/v1/movies` và `GET /api/v1/movies/{movieId}` phát kèm `Deprecation: true`, `Sunset` và `Link: </api/v2/...>; rel="successor-version"`.
-    - **Quickstart & DX:** Xem hướng dẫn tích hợp 5 phút tại [`docs/api/developer-experience-guide.md`](../docs/api/developer-experience-guide.md) và lộ trình `v1 -> v2` tại [`docs/lifecycle/api-lifecycle-and-migration.md`](../docs/lifecycle/api-lifecycle-and-migration.md).
-    - **Định danh tài nguyên:** Dùng UUID v4 do server sinh ra, tách biệt hoàn toàn với khóa nghiệp vụ (`email`, `slug`, `tmdbId`).
-    - **Xác thực & Phân quyền:** Tách rõ xác thực (JWT Bearer token) khỏi phân quyền (RBAC 3 vai trò: `Guest`, `user`, `admin` và kiểm quyền sở hữu từng bản ghi trên `/me/*`).
-    - **Phạm vi video MVP:** Chỉ phục vụ phát trực tiếp 2-3 video mẫu hợp lệ (`streamUrl`), không chuyển mã video tự động theo độ phân giải.
+    ### Quy ước, vòng đời và bắt đầu nhanh
+    - **URI Versioning:** Toàn bộ endpoint chính đặt dưới `/api/v1`; bản xem trước `/api/v2/movies` nằm tại [`openapi/openapi-v2-preview.yaml`](./openapi-v2-preview.yaml).
+    - **Thông báo ngừng hỗ trợ (RFC 8594):** `GET /api/v1/movies` và `GET /api/v1/movies/{movieId}` trả kèm các header `Deprecation: true`, `Sunset` và `Link: </api/v2/...>; rel="successor-version"`.
+    - **Tài liệu tích hợp và chuyển đổi:** Xem hướng dẫn tích hợp nhanh tại [`docs/api/developer-experience-guide.md`](../docs/api/developer-experience-guide.md) và lộ trình `v1 -> v2` tại [`docs/lifecycle/api-lifecycle-and-migration.md`](../docs/lifecycle/api-lifecycle-and-migration.md).
+    - **Định danh tài nguyên:** Dùng UUID v4 do server sinh ra, tách biệt với khóa nghiệp vụ (`email`, `slug`, `tmdbId`).
+    - **Xác thực và phân quyền:** Tách rõ xác thực (JWT Bearer token) khỏi phân quyền (RBAC 3 vai trò: `Guest`, `user`, `admin` và kiểm tra quyền sở hữu bản ghi trên `/me/*`).
+    - **Phạm vi video MVP:** Chỉ phục vụ phát trực tiếp các video mẫu hợp lệ (`streamUrl`), không chuyển mã tự động theo độ phân giải.
   contact:
     name: MNP API Engineering Team - Group 7 (INT3505E)
     email: api-group7@uet.vnu.edu.vn
@@ -44,7 +44,7 @@ tags:
   - name: Genres
     description: Tra cứu và quản trị danh mục thể loại phim
   - name: Me
-    description: Tương tác cá nhân hóa của người dùng (QPhong - feat/data-model-me-api)
+    description: Tương tác cá nhân hóa của người dùng
   - name: Recommendations
     description: Gợi ý phim theo nội dung và phương án dự phòng khi thiếu dữ liệu
 
@@ -409,7 +409,6 @@ paths:
         Trả tối đa limit phim khác nhau theo score giảm dần, dùng ID phim tăng dần khi bằng điểm.
       tags:
         - Recommendations
-      x-owner: Nguyên
       security: []
       parameters:
         - $ref: '#/components/parameters/RecommendationLimitParam'
@@ -559,9 +558,7 @@ paths:
           $ref: '#/components/responses/InternalServerError'
 
   # =========================================================================
-  # INTEGRATION SLOTS FOR TEAMMATES (To be added via PRs before v1.0)
-  # -------------------------------------------------------------------------
-  # [QPhong - feat/data-model-me-api]:
+  # Nhóm endpoint tương tác cá nhân (/me/*):
   #   - GET    /me/favorites
   #   - PUT    /me/favorites/{movieId}
   #   - DELETE /me/favorites/{movieId}
@@ -578,7 +575,6 @@ paths:
       summary: List my favorite published movies
       description: Identity comes from JWT sub. Order createdAt DESC then movieId ASC. Hidden movies are excluded
         from both items and pagination totals.
-      x-owner: QPhong
       x-roles:
       - user
       - admin
@@ -642,7 +638,6 @@ paths:
       summary: Ensure the movie is a favorite
       description: Create favorite for JWT sub (201 with Location), or return existing state unchanged (200). No request
         body. Repeated PUT never creates another row or changes createdAt. Movie must be published.
-      x-owner: QPhong
       x-roles:
       - user
       - admin
@@ -725,7 +720,6 @@ paths:
       summary: Remove a favorite
       description: Always 204 for a valid movie UUID even when the relation/movie is absent or hidden. Operates only
         on JWT sub and never reveals movie visibility.
-      x-owner: QPhong
       x-roles:
       - user
       - admin
@@ -754,7 +748,6 @@ paths:
       summary: Create or replace my rating
       description: 200 on create or replace. One row per user/movie. Same score is a no-op and preserves updatedAt.
         score is 1..5.0 in steps of 0.5. Movie must be published.
-      x-owner: QPhong
       x-roles:
       - user
       - admin
@@ -804,7 +797,6 @@ paths:
       summary: List my unfinished movies
       description: Only completed=false, positionSeconds>0 and published movies. Order updatedAt DESC then movieId
         ASC. Pagination totals apply after all filters.
-      x-owner: QPhong
       x-roles:
       - user
       - admin
@@ -872,7 +864,6 @@ paths:
         completed is explicitly supplied. Same state preserves updatedAt. MVP uses last committed write wins; seeking
         backwards is allowed. Movie must be published and have a video reference, otherwise 404. user_id comes from
         JWT sub.
-      x-owner: QPhong
       x-roles:
       - user
       - admin
@@ -923,7 +914,6 @@ paths:
       operationId: getMyGenrePreferences
       summary: Get my genre preferences
       description: Empty selections return genreIds=[] and genres=[]. Results sorted by genre UUID.
-      x-owner: QPhong
       x-roles:
       - user
       - admin
@@ -960,7 +950,6 @@ paths:
       description: 'Atomic replacement of the set, not append. [] clears all selections. Duplicate or more than 20
         IDs: 422. Unknown genre: 404 with no changes applied. Reordering the same set is a no-op. Identity from JWT
         sub only; results sorted by genre UUID.'
-      x-owner: QPhong
       x-roles:
       - user
       - admin
@@ -1020,7 +1009,6 @@ paths:
         dùng ID phim tăng dần khi bằng điểm. Có thể trả ít hơn limit, kể cả danh sách rỗng.
       tags:
         - Recommendations
-      x-owner: Nguyên
       x-roles:
         - user
         - admin
@@ -2589,13 +2577,7 @@ x-design-documents:
   erd: ../docs/design/erd.drawio
   resource_model: ../docs/design/resource-model.drawio
   resource_vs_db: ../docs/design/resource-vs-db.md
-  handoff: ../docs/handoff/qphong-week12.md
   resource_representations: ../docs/design/resource-representations.svg
-x-qphong-review:
-  base: feat/openapi-core@7bf99e6
-  scope: 8 Me operations; six required and two supporting GETs. AI endpoints remain reserved for Nguyen.
-  rating: 1..5 in steps of 0.5, aligned with core conventions; group review pending.
-  ownership: JWT sub only; no userId accepted in request.
 
 x-api-db-mapping:
   UserProfile:
