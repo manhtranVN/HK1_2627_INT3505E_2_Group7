@@ -17,6 +17,7 @@ _HTTP_MAP = {
     409: ("CONFLICT", "Conflict", "conflict"),
     415: ("BAD_REQUEST", "Unsupported Media Type", "bad-request"),
     422: ("VALIDATION_ERROR", "Unprocessable Entity", "validation-error"),
+    429: ("RATE_LIMIT_EXCEEDED", "Too Many Requests", "rate-limit-exceeded"),
 }
 
 
@@ -41,6 +42,8 @@ def build_problem_response(err: ProblemDetailsError) -> Response:
     response.status_code = err.status
     response.mimetype = "application/problem+json"
     response.headers["X-Trace-Id"] = trace_id
+    for header_name, header_value in err.headers.items():
+        response.headers[header_name] = header_value
     return response
 
 
