@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { Skeleton } from '@astryxdesign/core/Skeleton';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { Sparkles, Users } from 'lucide-react';
+import { Check, Copy, Film, RefreshCw, Sparkles, Users } from 'lucide-react';
 import { ApiProblemError } from '../api/http';
 import { mnpApi } from '../api/mnpApi';
 import type { EndingTone, MovieAiEnding, MovieAiStory, ProblemDetails } from '../api/types';
@@ -26,6 +26,9 @@ export function MovieAiStudio({ movieId, hasVideo }: MovieAiStudioProps) {
   const [tone, setTone] = useState<EndingTone>('twist');
   const [customPrompt, setCustomPrompt] = useState('');
   const [ending, setEnding] = useState<MovieAiEnding | null>(null);
+  const [history, setHistory] = useState<MovieAiEnding[]>([]);
+  const [variation, setVariation] = useState(1);
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [problem, setProblem] = useState<ProblemDetails | null>(null);
 
@@ -33,6 +36,9 @@ export function MovieAiStudio({ movieId, hasVideo }: MovieAiStudioProps) {
     const controller = new AbortController();
     setLoadingStory(true);
     setEnding(null);
+    setHistory([]);
+    setVariation(1);
+    setCopiedPrompt(false);
     setProblem(null);
 
     mnpApi
@@ -51,15 +57,19 @@ export function MovieAiStudio({ movieId, hasVideo }: MovieAiStudioProps) {
     return () => controller.abort();
   }, [movieId]);
 
-  async function handleGenerateEnding() {
+  async function handleGenerateEnding(nextVariation = 1) {
     setGenerating(true);
     setProblem(null);
+    setCopiedPrompt(false);
     try {
       const res = await mnpApi.generateMovieAiEnding(movieId, {
         tone,
         customPrompt: customPrompt.trim() || undefined,
+        variation: nextVariation,
       });
+      setVariation(nextVariation);
       setEnding(res);
+      setHistory((prev) => [res, ...prev].slice(0, 5));
     } catch (err) {
       setProblem(
         err instanceof ApiProblemError
@@ -70,6 +80,18 @@ export function MovieAiStudio({ movieId, hasVideo }: MovieAiStudioProps) {
       setGenerating(false);
     }
   }
+
+  async function handleCopyFlowPrompt() {
+    if (!ending?.flowPrompt || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(ending.flowPrompt);
+      setCopiedPrompt(true);
+    } catch {
+      setCopiedPrompt(false);
+    }
+  }
+
+  const nextVariantNum = variation >= 10 ? 1 : variation + 1;
 
   return (
     <section className="mnp-section" aria-label="AI Story and Alternate Ending">
@@ -138,7 +160,7 @@ export function MovieAiStudio({ movieId, hasVideo }: MovieAiStudioProps) {
                 <span>AI tạo cái kết thay thế</span>
               </div>
               <p className="mnp-label">
-                Chọn sắc thái cái kết và thêm tình tiết tùy chọn để AI viết lại đoạn kết của phim.
+                Chọn sắc thái cái kết, tạo kịch bản phân cảnh 3 hồi và xuất prompt dựng video cho Google Flow.
               </p>
             </div>
 
@@ -165,27 +187,93 @@ export function MovieAiStudio({ movieId, hasVideo }: MovieAiStudioProps) {
               value={customPrompt}
               hasClear
               onChange={(val) => setCustomPrompt(val)}
-              onEnter={() => void handleGenerateEnding()}
+              onEnter={() => void handleGenerateEnding(1)}
             />
 
-            <div>
+            <div className="mnp-ai-actions">
               <Button
                 label={generating ? 'Đang sáng tác cái kết...' : 'AI tạo cái kết'}
                 variant="primary"
                 isDisabled={generating}
                 icon={<Sparkles size={16} strokeWidth={1.5} />}
-                onClick={() => void handleGenerateEnding()}
+                onClick={() => void handleGenerateEnding(1)}
               />
+              {ending && (
+                <Button
+                  label="Tạo biến thể khác"
+                  variant="secondary"
+                  isDisabled={generating}
+                  icon={<RefreshCw size={15} strokeWidth={1.5} />}
+                  onClick={() => void handleGenerateEnding(nextVariantNum)}
+                />
+              )}
             </div>
+
+            {history.length > 1 && (
+              <div>
+                <div className="mnp-label">Lịch sử cái kết đã tạo ({history.length})</div>
+                <div className="mnp-rating-strip">
+                  {history.map((item, idx) => (
+                    <button
+                      key={`${item.generatedAt}-${idx}`}
+                      type="button"
+                      className={ending === item ? 'mnp-score-btn is-active' : 'mnp-score-btn'}
+                      onClick={() => {
+                        setEnding(item);
+                        setCopiedPrompt(false);
+                      }}
+                    >
+                      {item.toneLabel} #{item.variation}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {ending && (
               <div className="mnp-ai-result">
                 <div className="mnp-label mnp-num">
-                  {ending.toneLabel} · {ending.provider}
+                  {ending.toneLabel} · Biến thể #{ending.variation} · {ending.provider}
                 </div>
                 <h3 className="mnp-display mnp-h3">{ending.alternateTitle}</h3>
                 <p className="mnp-deck-sub">{ending.endingText}</p>
                 <p className="mnp-ai-quote">Cảnh kết: {ending.epilogueBeat}</p>
+
+                {ending.scenes?.length > 0 && (
+                  <div className="mnp-ai-scenes">
+                    <div className="mnp-label mnp-ai-subhead">
+                      <Film size={14} strokeWidth={1.5} />
+                      <span>Kịch bản phân cảnh ({ending.scenes.length} cảnh)</span>
+                    </div>
+                    {ending.scenes.map((scene) => (
+                      <div key={scene.sceneNumber} className="mnp-ai-scene-card">
+                        <div className="mnp-film-title">{scene.heading}</div>
+                        <p className="mnp-label mnp-num">Góc máy: {scene.camera}</p>
+                        <p className="mnp-label">{scene.action}</p>
+                        <p className="mnp-ai-quote">{scene.dialogue}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {ending.flowPrompt && (
+                  <div className="mnp-ai-flow-box">
+                    <div className="mnp-ai-flow-head">
+                      <span className="mnp-label">Prompt dựng video (Google Flow / Veo)</span>
+                      <button
+                        type="button"
+                        className="mnp-score-btn"
+                        onClick={() => void handleCopyFlowPrompt()}
+                      >
+                        <span className="mnp-ai-subhead">
+                          {copiedPrompt ? <Check size={12} /> : <Copy size={12} />}
+                          <span>{copiedPrompt ? 'Đã copy' : 'Copy prompt Flow'}</span>
+                        </span>
+                      </button>
+                    </div>
+                    <p className="mnp-label mnp-num">{ending.flowPrompt}</p>
+                  </div>
+                )}
               </div>
             )}
           </div>

@@ -194,15 +194,26 @@ export interface MovieAiStory {
   generatedAt: string;
 }
 
+export interface MovieAiEndingScene {
+  sceneNumber: number;
+  heading: string;
+  camera: string;
+  action: string;
+  dialogue: string;
+}
+
 export interface MovieAiEnding {
   movieId: string;
   movieTitle: string;
   tone: EndingTone;
   toneLabel: string;
+  variation: number;
   customPrompt: string | null;
   alternateTitle: string;
   endingText: string;
   epilogueBeat: string;
+  scenes: MovieAiEndingScene[];
+  flowPrompt: string;
   provider: string;
   generatedAt: string;
 }

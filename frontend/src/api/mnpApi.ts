@@ -166,7 +166,7 @@ export const mnpApi = {
 
   generateMovieAiEnding(
     movieId: string,
-    payload: { tone: EndingTone; customPrompt?: string },
+    payload: { tone: EndingTone; customPrompt?: string; variation?: number },
   ): Promise<MovieAiEnding> {
     return apiRequest<MovieAiEnding>(`/movies/${encodeURIComponent(movieId)}/ai-ending`, {
       method: 'POST',

@@ -31,11 +31,26 @@ def test_ai_ending_generates_with_tone_and_custom_prompt(client, seeded_catalog)
     assert res.status_code == 200
     body = res.get_json()
     assert body["tone"] == "happy"
+    assert body["variation"] == 1
     assert "Scales nhận ra Sintel ngay từ cái nhìn đầu tiên" in body["endingText"]
     assert body["epilogueBeat"]
+    assert len(body["scenes"]) == 3
+    for idx, scene in enumerate(body["scenes"], 1):
+        assert scene["sceneNumber"] == idx
+        assert scene["heading"] and scene["camera"] and scene["action"] and scene["dialogue"]
+    assert isinstance(body["flowPrompt"], str) and "Sintel" in body["flowPrompt"]
+
+    res_var2 = client.post(
+        f"/api/v1/movies/{sintel_id}/ai-ending",
+        json={"tone": "happy", "variation": 2},
+    )
+    assert res_var2.status_code == 200
+    body_var2 = res_var2.get_json()
+    assert body_var2["variation"] == 2
+    assert body_var2["alternateTitle"] != body["alternateTitle"]
 
 
-def test_ai_ending_rejects_invalid_tone_with_422(client, seeded_catalog):
+def test_ai_ending_rejects_invalid_tone_and_variation_with_422(client, seeded_catalog):
     sintel_id = seeded_catalog["movies"]["sintel"]
     res = client.post(
         f"/api/v1/movies/{sintel_id}/ai-ending",
@@ -43,6 +58,13 @@ def test_ai_ending_rejects_invalid_tone_with_422(client, seeded_catalog):
     )
     assert res.status_code == 422
     assert_problem_details(res, 422, "VALIDATION_ERROR")
+
+    res_var = client.post(
+        f"/api/v1/movies/{sintel_id}/ai-ending",
+        json={"tone": "twist", "variation": 99},
+    )
+    assert res_var.status_code == 422
+    assert_problem_details(res_var, 422, "VALIDATION_ERROR")
 
 
 def test_ai_endpoints_mask_hidden_movies_for_guest_and_allow_admin(client, admin_user, seeded_catalog):

@@ -47,6 +47,7 @@ def create_movie_ai_ending(movie_id: str):
     payload = parse_json_object()
     tone = payload.get("tone")
     custom_prompt = payload.get("customPrompt")
+    variation = payload.get("variation", 1)
     if tone is not None and not isinstance(tone, str):
         tone = str(tone)
     if custom_prompt is not None and not isinstance(custom_prompt, str):
@@ -56,5 +57,6 @@ def create_movie_ai_ending(movie_id: str):
         tone=tone,
         custom_prompt=custom_prompt,
         caller_role=g.current_role,
+        variation=variation,
     )
     return jsonify(result), 200
