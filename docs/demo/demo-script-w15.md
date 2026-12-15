@@ -79,10 +79,10 @@ python3 tests/perf/load_test.py --base-url http://localhost:5000 --users 10 --du
 
 Phần này thực hiện khoảng 2.5 phút để kích hoạt trực tiếp giới hạn tần suất mặc định 10 request mỗi 60 giây trên `/api/v1/auth/login`, kiểm tra header bảo mật và truy vết log.
 
-1. Gửi 12 request liên tiếp tới `/api/v1/auth/login` để kích hoạt mã 429 từ request thứ 11:
+1. Gửi 25 request liên tiếp tới `/api/v1/auth/login` để kích hoạt mã 429 trên cả 2 worker Gunicorn do bộ đếm lưu in-memory 10 request mỗi worker:
 
 ```sh
-for i in $(seq 1 12); do
+for i in $(seq 1 25); do
   curl -s -o /dev/null -w "req $i -> HTTP %{http_code}\n" \
     -X POST http://localhost:5000/api/v1/auth/login \
     -H "Content-Type: application/json" \
