@@ -4,20 +4,24 @@ Buổi bảo vệ kéo dài 10 phút trên nhánh `main` (mốc phát hành `v1.
 
 ## Chuẩn bị trước giờ bảo vệ (2 phút)
 
-Mở PowerShell tại thư mục gốc của repo và khởi động sạch 4 container trên Docker Desktop:
+Mở PowerShell tại thư mục gốc của repo và khởi động sạch 6 container (`postgres`, `backend`, `frontend`, `swagger-ui`, `prometheus`, `grafana`) cùng container Locust (`:8089`):
 
 ```powershell
 if (!(Test-Path ".env")) { Copy-Item ".env.example" ".env" }
 docker compose down -v
-docker compose up -d --build
+docker compose up -d --build --wait
+docker rm -f mnp-locust 2>$null
+docker run -d --name mnp-locust --restart unless-stopped --network hk1_2627_int3505e_2_group7_mnp-net -p 8089:8089 -v "${PWD}/tests/perf:/mnt/locust:ro" locustio/locust -f /mnt/locust/locustfile.py --host http://backend:5000
 docker compose ps
 ```
 
-Mở sẵn 3 cửa sổ trước khi bắt đầu trình bày:
+Mở sẵn 5 cửa sổ/tab trước khi bắt đầu trình bày (lưu ý dùng `127.0.0.1` cho lệnh CLI Python trên Windows để tránh timeout IPv6 Docker proxy):
 
 1. Trình duyệt tab 1: `http://localhost:3000` (Frontend React + Admin UI).
 2. Trình duyệt tab 2: `http://localhost:5000/docs` (Swagger UI phục vụ hợp đồng `openapi/openapi.yaml`).
-3. Cửa sổ PowerShell tại thư mục gốc repo để chạy lệnh kiểm thử và curl trực tiếp.
+3. Trình duyệt tab 3: `http://127.0.0.1:3001/d/mnp-api-overview/mnp-api-observability-golden-signals` (Grafana Golden Signals dashboard, auto-refresh 5 giây).
+4. Trình duyệt tab 4: `http://127.0.0.1:8089` (Locust Web UI trỏ sẵn tới `http://backend:5000`).
+5. Cửa sổ PowerShell tại thư mục gốc repo để chạy lệnh kiểm thử và curl trực tiếp.
 
 Tài khoản mẫu có sẵn sau khi `seed.py` khởi tạo:
 
@@ -77,20 +81,22 @@ npx --yes newman run tests/postman/mnp-week13-qa.postman_collection.json `
 
 ---
 
-## Chặng 3 (03:30 - 05:30): Đánh giá hiệu năng trước và sau tối ưu
+## Chặng 3 (03:30 - 05:30): Hiệu năng, Locust tải trực tiếp và Grafana Monitoring
 
-Mục tiêu: chứng minh điểm nghẽn khi tính lại TF-IDF mỗi request và mức cải thiện sau khi dùng In-Memory Versioned TF-IDF Cache.
+Mục tiêu: trình diễn đồ thị tải thật bằng Locust + Grafana, sau đó đối chiếu số liệu Before/After để giải thích điểm nghẽn GIL và hiệu quả của Versioned TF-IDF Cache.
 
-1. Chạy một lượt load test tái hiện được ở mức `10` người dùng đồng thời trong `15` giây trực tiếp vào Docker backend:
+1. Chia đôi màn hình: bên trái mở **Grafana** (`http://127.0.0.1:3001/d/mnp-api-overview/mnp-api-observability-golden-signals`), bên phải mở **Locust** (`http://127.0.0.1:8089`), nhập `25` users / ramp up `5`, bấm **Start**.
+2. Chỉ ra biểu đồ Total Throughput (RPS), Latency `p50`/`p95` theo endpoint và `HTTP Responses by Status Code` (`200` + `206`) cập nhật trực tiếp trên Grafana (Prometheus scrape `http://backend:5000/metrics` mỗi 5 giây), rồi bấm **Stop** trên Locust.
+3. Chạy nhanh một lượt `load_test.py` ở mức `10` VUs trong `10` giây để in bảng tổng hợp CLI (kèm dùng `127.0.0.1` trên Windows):
 
 ```powershell
-C:\Python314\python.exe tests/perf/load_test.py --base-url http://localhost:5000 --users 10 --duration 15 --warmup 2 --label live-demo
+C:\Python314\python.exe tests/perf/load_test.py --base-url http://127.0.0.1:5000 --users 10 --duration 10 --warmup 2 --label live-demo
 ```
 
-2. Mở [`docs/evidence/w15-performance-evidence.md`](../evidence/w15-performance-evidence.md) hoặc slide biểu đồ để đối chiếu số liệu thực đo trên danh mục 100 phim (`19.851` request ở 4 mức `1`, `10`, `25`, `50` VUs, tỷ lệ lỗi `0,00%`):
+4. Mở [`docs/evidence/w15-performance-evidence.md`](../evidence/w15-performance-evidence.md) hoặc slide biểu đồ để đối chiếu số liệu thực đo trên danh mục 100 phim (`19.851` request ở 4 mức `1`, `10`, `25`, `50` VUs, tỷ lệ lỗi `0,00%`):
    - Tại `10` VUs: thông lượng tăng từ `74,30` lên `130,09` RPS (`+75,1%`), độ trễ p95 nhóm AI giảm từ `387,74` xuống `86,09 ms` (`-77,8%`).
    - Tại `50` VUs: thông lượng tăng từ `67,53` lên `119,10` RPS (`+76,4%`), độ trễ p95 nhóm AI giảm từ `1.592,51` xuống `810,74 ms` (`-49,1%`).
-3. Giải thích ngắn cơ chế cache 3 lớp trong `backend/app/services/recommendation_service.py`: `threading.RLock` single-flight tránh thundering herd, snapshot bất biến tách ORM, và tự hủy qua Admin CRUD + DB catalog signature đa worker + TTL `300s`.
+5. Giải thích ngắn cơ chế cache 3 lớp trong `backend/app/services/recommendation_service.py`: `threading.RLock` single-flight tránh thundering herd, snapshot bất biến tách ORM, và tự hủy qua Admin CRUD + DB catalog signature đa worker + TTL `300s`.
 
 ---
 
@@ -102,7 +108,7 @@ Mục tiêu: kích hoạt thực tế cơ chế chống brute-force `429`, chặ
 
 ```powershell
 1..25 | ForEach-Object {
-  $code = curl.exe -s -o NUL -w "%{http_code}" -X POST http://localhost:5000/api/v1/auth/login `
+  $code = curl.exe -s -o NUL -w "%{http_code}" -X POST http://127.0.0.1:5000/api/v1/auth/login `
     -H "Content-Type: application/json" `
     -d '{"email":"minh.nguyen@example.com","password":"wrong-password"}'
   "req $_ -> HTTP $code"
@@ -112,15 +118,16 @@ Mục tiêu: kích hoạt thực tế cơ chế chống brute-force `429`, chặ
 2. Gửi thêm 1 request kèm `-i` để đọc header `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, body RFC 7807 `RATE_LIMIT_EXCEEDED` và các header bảo mật (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cache-Control: no-store`):
 
 ```powershell
-curl.exe -i -X POST http://localhost:5000/api/v1/auth/login `
+curl.exe -i -X POST http://127.0.0.1:5000/api/v1/auth/login `
   -H "Content-Type: application/json" `
   -d '{"email":"minh.nguyen@example.com","password":"wrong-password"}'
 ```
 
-3. Kiểm chứng nhanh RBAC và path traversal:
+3. Mở nhanh tab **Grafana** để chỉ ra ô **Rate Limited (HTTP 429)** (`sum(mnp_http_rate_limited_total)`) vừa nhảy số theo thời gian thực.
+4. Kiểm chứng nhanh RBAC và path traversal:
    - Trên trình duyệt đang đăng nhập `minh.nguyen@example.com`, thử truy cập `http://localhost:3000/admin` hoặc gọi `POST /api/v1/movies` bằng token user để thấy mã `403 Forbidden`.
-   - Thử truy cập path traversal `curl.exe -i "http://localhost:5000/media/../../openapi/openapi.yaml"` để xác nhận trả `404` nhờ `Path.resolve()`.
-4. Xem log backend để đối chiếu `traceId` và xác nhận mật khẩu / `Authorization` header bị thay thành `[REDACTED]`:
+   - Thử truy cập path traversal `curl.exe -i "http://127.0.0.1:5000/media/../../openapi/openapi.yaml"` để xác nhận trả `404` nhờ `Path.resolve()`.
+5. Xem log backend để đối chiếu `traceId` và xác nhận mật khẩu / `Authorization` header bị thay thành `[REDACTED]`:
 
 ```powershell
 docker compose logs --tail=25 backend
@@ -147,7 +154,7 @@ curl.exe -i "http://localhost:5000/api/v2/movies?limit=2"
 3. Chạy script minh họa consumer cũ vs consumer mới trực tiếp vào Docker server đang chạy:
 
 ```powershell
-C:\Python314\python.exe tests/demo/consumer_v1_vs_v2.py http://localhost:5000
+C:\Python314\python.exe tests/demo/consumer_v1_vs_v2.py http://127.0.0.1:5000
 ```
 
    Kết quả cần chỉ ra: consumer viết cho `v1` gặp `KeyError: 'streamUrl'` khi đọc payload `v2`, còn consumer đã chuyển sang đọc `playback.streamUrl` và `pagination.nextCursor` xử lý thông suốt.

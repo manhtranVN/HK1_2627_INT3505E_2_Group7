@@ -9,6 +9,7 @@ from app.config import Config, _resolve_cors_origins
 from app.errors import register_error_handlers
 from app.extensions import cors, db
 from app.logging_middleware import register_request_logging
+from app.metrics import register_metrics
 from app.security.headers import register_security_headers
 from app.security.rate_limit import init_rate_limiter
 
@@ -63,6 +64,7 @@ def create_app(config_object: type[Config] | object = Config) -> Flask:
     from app import models as _models  # noqa: F401
 
     register_request_logging(app)
+    register_metrics(app)
     register_security_headers(app)
     register_error_handlers(app)
     register_blueprints(app)
