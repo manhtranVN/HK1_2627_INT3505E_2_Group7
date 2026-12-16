@@ -58,3 +58,17 @@ Nhánh `main` hiện tại (`040c2bf`, ngày 15/12/2026) đã merge toàn bộ 4
 5. **Lifecycle plan:** [`docs/lifecycle/api-lifecycle-and-migration.md`](lifecycle/api-lifecycle-and-migration.md), [`backend/app/api/movies_v2.py`](../backend/app/api/movies_v2.py), [`tests/demo/consumer_v1_vs_v2.py`](../tests/demo/consumer_v1_vs_v2.py).
 6. **Báo cáo cuối kỳ:** [`docs/progress-week15.md`](progress-week15.md).
 7. **Thuyết trình (8-12 slides):** Bộ slide bảo vệ Final Defense giai đoạn 2.
+
+## 5. Minh chứng trực quan (Swagger UI, Locust và Grafana)
+
+1. **Kiểm chứng vòng đời RFC 8594 trên Swagger UI (`/docs`):** Thực thi `GET /api/v1/movies` trả mã `200`, kèm đầy đủ header `deprecation: true`, `sunset: Wed, 30 Jun 2027 23:59:59 GMT`, `link: </api/v2/movies>; rel="successor-version"` và `x-trace-id`.
+
+   ![Swagger UI GET /movies với header RFC 8594](evidence/images/w15-swagger-deprecation.png)
+
+2. **Kiểm thử tải trực tiếp bằng Locust (`20` users, `0%` lỗi):** Giao diện `http://127.0.0.1:8089` chạy trực tiếp vào `http://backend:5000` đạt `76` RPS với biểu đồ `50th`/`95th percentile` ổn định.
+
+   ![Locust Web UI đang chạy 20 users không lỗi](evidence/images/w15-locust-live.png)
+
+3. **Giám sát thời gian thực trên Grafana (`Golden Signals`):** Bảng điều khiển `MNP API Observability` nhận dữ liệu từ Prometheus (`/metrics` đa worker) với thông lượng `20,16 req/s`, độ trễ `p95 = 22,5 ms` / `p50 = 8,0 ms` và `0` lỗi `5xx`.
+
+   ![Grafana Golden Signals dashboard cập nhật từ Prometheus](evidence/images/w15-grafana-golden-signals.png)
